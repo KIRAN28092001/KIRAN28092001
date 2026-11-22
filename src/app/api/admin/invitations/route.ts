@@ -4,10 +4,10 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
- * Invite-only onboarding. Admins send invitations; Supabase e-mails the invitee
- * a secure link to /accept-invite where they choose a password. Role, badge ID
- * and project assignments come from the invitation record (applied by the
- * handle_new_user trigger), never from anything the invitee can edit.
+ * Admin invitations. Supabase e-mails the invitee a verification code; they enter
+ * it at /accept-invite, set a password, and then wait for admin approval. Role,
+ * badge ID and project assignments come from the invitation record (applied by
+ * the handle_new_user trigger), never from anything the invitee can edit.
  */
 
 const Invite = z.object({

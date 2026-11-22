@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { KeyRound, Mail, Pencil, RefreshCw, Search, UserPlus, XCircle } from "lucide-react";
+import { Check, KeyRound, Mail, Pencil, RefreshCw, Search, UserCheck, UserPlus, X, XCircle } from "lucide-react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Badge } from "@/components/ui/Badge";
 import { Dialog, ConfirmDialog } from "@/components/ui/Dialog";
@@ -24,12 +24,15 @@ export function UserManager({ meId, users, members, projects, holding, invitatio
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState<Record<string, string | boolean | string[]>>({});
   const [revoking, setRevoking] = useState<Row | null>(null);
+  const [deciding, setDeciding] = useState<{ user: Row; approve: boolean } | null>(null);
+  const [decision, setDecision] = useState<{ role: string; projects: string[]; code: string; reason: string }>({ role: "labor", projects: [], code: "", reason: "" });
+  const approvals = users.filter((u) => u.approval_status !== "approved" && !(u.registration_source === "invite" && u.approval_status === "pending_verification"));
   const pending = invitations.filter((i) => i.status === "pending");
   const pendingIds = new Set(pending.map((i) => i.auth_user_id));
 
   const shown = useMemo(() => {
     const t = q.toLowerCase();
-    return users.filter((u) => !pendingIds.has(u.id) && (role === "all" || u.role === role) && (!t || [u.full_name, u.email, u.employee_code, u.job_title].join(" ").toLowerCase().includes(t)));
+    return users.filter((u) => !pendingIds.has(u.id) && u.approval_status === "approved" && (role === "all" || u.role === role) && (!t || [u.full_name, u.email, u.employee_code, u.job_title].join(" ").toLowerCase().includes(t)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [users, q, role, invitations]);
   const projectsOf = (id: string) => members.filter((m) => m.user_id === id);
@@ -66,6 +69,28 @@ export function UserManager({ meId, users, members, projects, holding, invitatio
     setCreate(false);
     router.refresh();
   }
+  function openDecision(u: Row, approve: boolean) {
+    setDecision({ role: u.role, projects: projectsOf(u.id).map((m) => m.project?.id).filter(Boolean), code: u.employee_code ?? "", reason: "" });
+    setDeciding({ user: u, approve });
+  }
+  async function submitDecision() {
+    if (!deciding) return;
+    if (!deciding.approve && decision.reason.trim().length < 3) return toast("error", "Give the person a short reason");
+    setBusy(true);
+    const { error } = await createClient().rpc("admin_decide_registration", {
+      p_user: deciding.user.id,
+      p_approve: deciding.approve,
+      p_role: deciding.approve ? decision.role : null,
+      p_project_ids: deciding.approve ? decision.projects : null,
+      p_employee_code: deciding.approve ? decision.code || null : null,
+      p_reason: deciding.approve ? null : decision.reason,
+    });
+    setBusy(false);
+    if (error) return toast("error", errorMessage(error));
+    toast("success", deciding.approve ? `${deciding.user.full_name} approved — they can now sign in.` : `${deciding.user.full_name}'s registration rejected.`);
+    setDeciding(null);
+    router.refresh();
+  }
   async function invitationAction(inv: Row, method: "PATCH" | "DELETE") {
     setBusy(true);
     const res = await fetch("/api/admin/invitations", { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: inv.id }) });
@@ -89,7 +114,35 @@ export function UserManager({ meId, users, members, projects, holding, invitatio
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Users & Roles" subtitle={`${users.length - pending.length} accounts · ${pending.length} pending invitation${pending.length === 1 ? "" : "s"} · accounts are created by invitation only`} actions={<button className="btn btn-primary" onClick={openCreate}><UserPlus className="h-5 w-5" aria-hidden /> Invite user</button>} />
+      <PageHeader title="Users & Roles" subtitle={`${users.filter((u) => u.approval_status === "approved").length} active accounts · ${approvals.filter((u) => u.approval_status === "pending_approval").length} awaiting approval · ${pending.length} pending invitation${pending.length === 1 ? "" : "s"}`} actions={<button className="btn btn-primary" onClick={openCreate}><UserPlus className="h-5 w-5" aria-hidden /> Invite user</button>} />
+
+      {approvals.length > 0 && (
+        <section className="card border-2 border-amber-400" aria-labelledby="appr-h">
+          <h2 id="appr-h" className="flex items-center gap-2 border-b border-zinc-200 px-4 py-3 text-base font-extrabold dark:border-zinc-800">
+            <UserCheck className="h-5 w-5" aria-hidden /> Registrations awaiting approval ({approvals.filter((u) => u.approval_status === "pending_approval").length})
+          </h2>
+          <div className="overflow-x-auto">
+            <table className="table">
+              <thead><tr><th scope="col">Person</th><th scope="col">Source</th><th scope="col">E-mail verified</th><th scope="col">Status</th><th scope="col">Note</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
+              <tbody>
+                {approvals.map((u) => (
+                  <tr key={u.id}>
+                    <td><div className="font-semibold">{u.full_name}</div><div className="text-xs text-zinc-500">{u.email}{u.phone ? ` · ${u.phone}` : ""}{u.job_title ? ` · ${u.job_title}` : ""}</div></td>
+                    <td className="text-xs">{u.registration_source === "invite" ? `Invited as ${ROLE_LABEL[u.role as Role]}` : "Self-registered"}</td>
+                    <td className="text-xs">{u.email_verified_at ? <Badge tone="green">Verified {timeAgo(u.email_verified_at)}</Badge> : <Badge tone="yellow">Code not entered</Badge>}</td>
+                    <td>{u.approval_status === "pending_approval" ? <Badge tone="yellow">Awaiting approval</Badge> : u.approval_status === "rejected" ? <Badge tone="red">Rejected</Badge> : <Badge tone="gray">Awaiting e-mail code</Badge>}</td>
+                    <td className="max-w-[220px] text-xs">{u.requested_note ?? u.rejection_reason ?? "—"}</td>
+                    <td className="whitespace-nowrap">
+                      <button className="btn btn-primary btn-sm" disabled={busy || !u.email_verified_at} onClick={() => openDecision(u, true)} title={u.email_verified_at ? "Approve" : "They must verify their e-mail first"}><Check className="h-4 w-4" aria-hidden /> Approve</button>{" "}
+                      {u.approval_status !== "rejected" && <button className="btn btn-outline btn-sm" disabled={busy} onClick={() => openDecision(u, false)}><X className="h-4 w-4" aria-hidden /> Reject</button>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       {invitations.length > 0 && (
         <section className="card" aria-labelledby="inv-h">
@@ -171,7 +224,7 @@ export function UserManager({ meId, users, members, projects, holding, invitatio
       </Dialog>
 
       <Dialog open={create} onClose={() => setCreate(false)} title="Invite user" size="lg" footer={<><button className="btn btn-outline" onClick={() => setCreate(false)}>Cancel</button><button className="btn btn-primary" onClick={saveCreate} disabled={busy}>{busy ? "Sending…" : "Send invitation"}</button></>}>
-        <p className="mb-3 text-sm text-zinc-600 dark:text-zinc-400">The person receives an e-mail with a one-time link to set their password. Their role and project access are fixed by this invitation and only take effect once they accept.</p>
+        <p className="mb-3 text-sm text-zinc-600 dark:text-zinc-400">The person receives an e-mail with a verification code. After entering it and setting a password, their account appears under “Registrations awaiting approval” for a final approval.</p>
         <div className="grid gap-3 sm:grid-cols-2">
           {field("full_name", "Full name *")}
           {field("email", "Work e-mail *", "email", { autoComplete: "off" })}
@@ -195,6 +248,43 @@ export function UserManager({ meId, users, members, projects, holding, invitatio
             </div>
           </fieldset>
         </div>
+      </Dialog>
+
+      <Dialog
+        open={!!deciding}
+        onClose={() => setDeciding(null)}
+        title={deciding?.approve ? `Approve ${deciding?.user.full_name}` : `Reject ${deciding?.user.full_name ?? ""}`}
+        size="lg"
+        footer={<><button className="btn btn-outline" onClick={() => setDeciding(null)}>Cancel</button><button className={`btn ${deciding?.approve ? "btn-primary" : "btn-danger"}`} disabled={busy} onClick={submitDecision}>{deciding?.approve ? "Approve & activate" : "Reject registration"}</button></>}
+      >
+        {deciding?.approve ? (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <p className="text-sm sm:col-span-2">Confirm their role and projects. They&apos;ll be e-mailed that they can sign in.</p>
+            <div><label htmlFor="ap-role" className="label">Role</label>
+              <select id="ap-role" className="input" value={decision.role} onChange={(e) => setDecision((d) => ({ ...d, role: e.target.value }))}>
+                {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
+              </select></div>
+            <div><label htmlFor="ap-code" className="label">Employee ID (badge)</label><input id="ap-code" className="input font-mono uppercase" value={decision.code} onChange={(e) => setDecision((d) => ({ ...d, code: e.target.value.toUpperCase() }))} /></div>
+            <fieldset className="sm:col-span-2">
+              <legend className="label">Projects</legend>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {projects.map((p) => (
+                  <label key={p.id} className="flex items-center gap-2 text-sm">
+                    <input type="checkbox" className="h-5 w-5 accent-brand-yellow" checked={decision.projects.includes(p.id)}
+                      onChange={(e) => setDecision((d) => ({ ...d, projects: e.target.checked ? [...d.projects, p.id] : d.projects.filter((x) => x !== p.id) }))} />
+                    {p.name}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            {deciding.user.requested_note && <p className="rounded-lg bg-zinc-100 p-2 text-sm sm:col-span-2 dark:bg-zinc-800">Their note: “{deciding.user.requested_note}”</p>}
+          </div>
+        ) : (
+          <div>
+            <label htmlFor="rj-reason" className="label">Reason (sent to the person) *</label>
+            <textarea id="rj-reason" className="input min-h-[80px]" value={decision.reason} onChange={(e) => setDecision((d) => ({ ...d, reason: e.target.value }))} />
+          </div>
+        )}
       </Dialog>
 
       <ConfirmDialog open={!!revoking} onClose={() => setRevoking(null)} onConfirm={() => revoking && invitationAction(revoking, "DELETE")} busy={busy} tone="danger" title="Revoke invitation?" confirmLabel="Revoke">

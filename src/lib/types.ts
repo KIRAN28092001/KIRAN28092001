@@ -27,6 +27,8 @@ export interface Profile {
   job_title: string | null;
   avatar_url: string | null;
   is_active: boolean;
+  approval_status: "pending_verification" | "pending_approval" | "approved" | "rejected";
+  registration_source: "admin" | "self" | "invite";
   created_at: string;
 }
 
@@ -80,6 +82,10 @@ export interface CatalogItem {
   unit_search: string;
   overall_condition: "good" | "fair" | "attention";
   active_projects: string[];
+  warranty_active_units: number;
+  warranty_expired_units: number;
+  warranty_unknown_units: number;
+  next_warranty_expiry: string | null;
 }
 
 export interface ToolUnit {
@@ -98,6 +104,8 @@ export interface ToolUnit {
   last_maintenance_at: string | null;
   next_maintenance_due: string | null;
   notes: string | null;
+  purchase_date: string | null;
+  warranty_expires_on: string | null;
   created_at: string;
 }
 

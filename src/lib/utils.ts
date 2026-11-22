@@ -132,3 +132,21 @@ export function toCSV(rows: Record<string, unknown>[]): string {
   };
   return [headers.join(","), ...rows.map((r) => headers.map((h) => esc(r[h])).join(","))].join("\n");
 }
+
+/** Warranty state of a unit from its expiration date (null = not recorded). */
+export function warrantyStatus(expires: string | null | undefined): { label: string; tone: "green" | "red" | "gray"; active: boolean | null } {
+  if (!expires) return { label: "No warranty info", tone: "gray", active: null };
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const d = new Date(expires + "T00:00:00");
+  return d >= today
+    ? { label: `Warranty active · until ${fmtDate(expires)}`, tone: "green", active: true }
+    : { label: `Warranty expired · ${fmtDate(expires)}`, tone: "red", active: false };
+}
+
+/** Add whole months to a YYYY-MM-DD date. */
+export function addMonths(date: string, months: number) {
+  const d = new Date(date + "T00:00:00");
+  d.setMonth(d.getMonth() + months);
+  return d.toISOString().slice(0, 10);
+}

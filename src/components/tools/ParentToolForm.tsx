@@ -6,6 +6,7 @@ import { useToast } from "@/components/ui/Toast";
 import { ToolImage } from "@/components/ToolImage";
 import { createClient } from "@/lib/supabase/client";
 import { errorMessage } from "@/lib/utils";
+import { UnitSerialRows, emptySerial, validateSerialRows, type UnitSerial } from "./UnitSerialRows";
 import type { Row } from "@/lib/queries";
 
 type FormState = Record<string, string>;
@@ -32,6 +33,15 @@ export function ParentToolForm({ categories, projects, tool }: { categories: Row
     image_path: "",
   });
   const [errors, setErrors] = useState<FormState>({});
+  const [serials, setSerials] = useState<UnitSerial[]>([emptySerial()]);
+  const [serialErrors, setSerialErrors] = useState<Record<number, string>>({});
+  const qty = Math.max(0, Math.min(500, Math.floor(Number(f.quantity) || 0)));
+  // one serial row per unit being created
+  if (!tool && qty > 0 && serials.length !== qty) {
+    const next = serials.slice(0, qty);
+    while (next.length < qty) next.push(emptySerial(f.purchase_date));
+    setSerials(next);
+  }
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((s) => ({ ...s, [k]: e.target.value }));
@@ -64,7 +74,9 @@ export function ParentToolForm({ categories, projects, tool }: { categories: Row
     if (f.min_stock_threshold && Number(f.min_stock_threshold) < 0) e.min_stock_threshold = "Must be 0 or more";
     if (f.maintenance_interval_days && Number(f.maintenance_interval_days) <= 0) e.maintenance_interval_days = "Must be more than 0";
     setErrors(e);
-    return !Object.keys(e).length;
+    const se = tool ? {} : validateSerialRows(serials);
+    setSerialErrors(se);
+    return !Object.keys(e).length && !Object.keys(se).length;
   }
 
   async function submit(e: React.FormEvent) {
@@ -73,7 +85,8 @@ export function ParentToolForm({ categories, projects, tool }: { categories: Row
     setBusy(true);
     const supabase = createClient();
     if (!tool) {
-      const { data, error } = await supabase.rpc("create_parent_tool", { p: f });
+      const units = serials.map((u, i) => ({ unit_number: i + 1, ...u }));
+      const { data, error } = await supabase.rpc("create_parent_tool", { p: { ...f, units } });
       setBusy(false);
       if (error) return toast("error", errorMessage(error));
       const r = data as { id: string; parent_code: string; units: number };
@@ -171,6 +184,14 @@ export function ParentToolForm({ categories, projects, tool }: { categories: Row
         <div className="sm:col-span-2 lg:col-span-3"><label htmlFor="pt-desc" className="label">Description</label><textarea id="pt-desc" className="input min-h-[72px]" value={f.description} onChange={set("description")} /></div>
         <div className="sm:col-span-2 lg:col-span-3"><label htmlFor="pt-notes" className="label">Notes</label><textarea id="pt-notes" className="input min-h-[72px]" value={f.notes} onChange={set("notes")} /></div>
       </div>
+
+      {!tool && qty > 0 && (
+        <section className="card card-pad" aria-labelledby="serials-h">
+          <h2 id="serials-h" className="text-base font-extrabold">Serial numbers &amp; warranty</h2>
+          <p className="mb-3 text-sm text-zinc-600 dark:text-zinc-400">Optional. Record the manufacturer serial for each of the {qty} unit{qty > 1 ? "s" : ""} — type it or scan the barcode on the tool&apos;s nameplate.</p>
+          <UnitSerialRows rows={serials} onChange={setSerials} defaultPurchase={f.purchase_date} errors={serialErrors} codePrefix={catCode ? `${brandPrefix}-${catCode}-###` : undefined} />
+        </section>
+      )}
 
       <div className="flex justify-end gap-2">
         <button type="button" className="btn btn-outline" onClick={() => router.back()}>Cancel</button>

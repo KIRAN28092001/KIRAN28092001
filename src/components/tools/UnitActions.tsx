@@ -6,6 +6,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { useToast } from "@/components/ui/Toast";
 import { createClient } from "@/lib/supabase/client";
 import { errorMessage } from "@/lib/utils";
+import { SerialScanButton } from "@/components/scanner/SerialScanButton";
 import { downloadPNG, downloadPDF } from "@/components/barcode/export";
 import type { Row } from "@/lib/queries";
 
@@ -20,6 +21,8 @@ export function UnitActions({ unit, openMaintenance, isStaff, org }: { unit: Row
   const [location, setLocation] = useState(unit.location ?? "");
   const [notes, setNotes] = useState(unit.notes ?? "");
   const [cond, setCond] = useState(unit.condition);
+  const [purchase, setPurchase] = useState(unit.purchase_date ?? "");
+  const [warranty, setWarranty] = useState(unit.warranty_expires_on ?? "");
   const [mType, setMType] = useState("repair");
   const [mDesc, setMDesc] = useState("");
   const [mVendor, setMVendor] = useState("");
@@ -59,9 +62,14 @@ export function UnitActions({ unit, openMaintenance, isStaff, org }: { unit: Row
       </div>
 
       <Dialog open={panel === "edit"} onClose={() => setPanel(null)} title={`Edit ${unit.unit_code}`}
-        footer={<><button className="btn btn-outline" onClick={() => setPanel(null)}>Cancel</button><button className="btn btn-primary" disabled={busy} onClick={() => run(() => sb().rpc("update_tool_unit", { p_unit: unit.id, p_serial: serial, p_location: location, p_notes: notes, p_condition: cond }), "Unit updated")}>Save</button></>}>
+        footer={<><button className="btn btn-outline" onClick={() => setPanel(null)}>Cancel</button><button className="btn btn-primary" disabled={busy} onClick={() => run(() => sb().rpc("update_tool_unit", { p_unit: unit.id, p_serial: serial, p_location: location, p_notes: notes, p_condition: cond, p_purchase_date: purchase || null, p_warranty_expires_on: warranty || null, p_clear_warranty: !warranty && !!unit.warranty_expires_on }), "Unit updated")}>Save</button></>}>
         <div className="space-y-3">
-          <div><label htmlFor="u-serial" className="label">Serial number</label><input id="u-serial" className="input font-mono" value={serial} onChange={(e) => setSerial(e.target.value)} /></div>
+          <div><label htmlFor="u-serial" className="label">Manufacturer serial number</label>
+            <div className="flex gap-2"><input id="u-serial" className="input font-mono" value={serial} onChange={(e) => setSerial(e.target.value)} /><SerialScanButton onScan={setSerial} /></div></div>
+          <div className="grid grid-cols-2 gap-3">
+            <div><label htmlFor="u-purchase" className="label">Purchase date</label><input id="u-purchase" type="date" className="input" value={purchase} onChange={(e) => setPurchase(e.target.value)} /></div>
+            <div><label htmlFor="u-warranty" className="label">Warranty expires</label><input id="u-warranty" type="date" className="input" min={purchase || undefined} value={warranty} onChange={(e) => setWarranty(e.target.value)} /></div>
+          </div>
           <div><label htmlFor="u-loc" className="label">Location</label><input id="u-loc" className="input" value={location} onChange={(e) => setLocation(e.target.value)} /></div>
           <div><label htmlFor="u-cond" className="label">Condition</label>
             <select id="u-cond" className="input" value={cond} onChange={(e) => setCond(e.target.value)}>

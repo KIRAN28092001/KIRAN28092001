@@ -5,6 +5,7 @@ import { Download, Search } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { ToolImage } from "@/components/ToolImage";
 import { money, toCSV } from "@/lib/utils";
+import { WarrantySummary } from "@/components/tools/WarrantyBadge";
 import type { CatalogItem, Category } from "@/lib/types";
 
 export function InventoryTable({ items, categories }: { items: CatalogItem[]; categories: Category[] }) {
@@ -20,13 +21,15 @@ export function InventoryTable({ items, categories }: { items: CatalogItem[]; ca
       if (cat !== "all" && i.category_id !== cat) return false;
       if (stock === "low" && !(i.available_units < i.min_stock_threshold)) return false;
       if (stock === "attention" && i.attention_units === 0) return false;
+      if (stock === "warranty_expired" && !i.warranty_expired_units) return false;
+      if (stock === "warranty_active" && !i.warranty_active_units) return false;
       if (t && ![i.name, i.brand, i.parent_code, i.model_number, i.unit_search, i.supplier].join(" ").toLowerCase().includes(t)) return false;
       return true;
     });
   }, [items, q, cat, stock, showArchived]);
 
   function exportCSV() {
-    const csv = toCSV(rows.map((i) => ({ parent_code: i.parent_code, name: i.name, brand: i.brand, category: i.category_name, model: i.model_number, total: i.total_units, available: i.available_units, checked_out: i.checked_out_units, reserved: i.reserved_units, attention: i.attention_units, min_stock: i.min_stock_threshold, home_project: i.home_project_name, location: i.storage_location, unit_value: i.purchase_value, supplier: i.supplier })));
+    const csv = toCSV(rows.map((i) => ({ parent_code: i.parent_code, name: i.name, brand: i.brand, category: i.category_name, model: i.model_number, total: i.total_units, available: i.available_units, checked_out: i.checked_out_units, reserved: i.reserved_units, attention: i.attention_units, min_stock: i.min_stock_threshold, home_project: i.home_project_name, location: i.storage_location, unit_value: i.purchase_value, supplier: i.supplier, warranty_active: i.warranty_active_units, warranty_expired: i.warranty_expired_units, warranty_unknown: i.warranty_unknown_units })));
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     a.download = `inventory-${new Date().toISOString().slice(0, 10)}.csv`;
@@ -48,9 +51,11 @@ export function InventoryTable({ items, categories }: { items: CatalogItem[]; ca
         </select>
         <label className="sr-only" htmlFor="inv-stock">Stock filter</label>
         <select id="inv-stock" className="input" value={stock} onChange={(e) => setStock(e.target.value)}>
-          <option value="all">All stock levels</option>
+          <option value="all">All stock &amp; warranty</option>
           <option value="low">Below minimum stock</option>
           <option value="attention">Has damaged / maintenance / missing</option>
+          <option value="warranty_expired">Has expired warranties</option>
+          <option value="warranty_active">Has active warranties</option>
         </select>
         <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" className="h-5 w-5 accent-brand-yellow" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} /> Archived</label>
         <button className="btn btn-outline" onClick={exportCSV}><Download className="h-4 w-4" aria-hidden /> CSV</button>
@@ -59,7 +64,7 @@ export function InventoryTable({ items, categories }: { items: CatalogItem[]; ca
         <table className="table">
           <caption className="sr-only">Inventory list</caption>
           <thead>
-            <tr><th scope="col">Tool</th><th scope="col">Parent code</th><th scope="col">Category</th><th scope="col" className="text-right">Avail / Total</th><th scope="col">Out</th><th scope="col">Attention</th><th scope="col">Home</th><th scope="col" className="text-right">Value</th></tr>
+            <tr><th scope="col">Tool</th><th scope="col">Parent code</th><th scope="col">Category</th><th scope="col" className="text-right">Avail / Total</th><th scope="col">Out</th><th scope="col">Attention</th><th scope="col">Warranty</th><th scope="col">Home</th><th scope="col" className="text-right">Value</th></tr>
           </thead>
           <tbody>
             {rows.map((i) => {
@@ -77,6 +82,7 @@ export function InventoryTable({ items, categories }: { items: CatalogItem[]; ca
                   <td className="text-right"><Badge tone={i.available_units === 0 ? "red" : low ? "yellow" : "green"}>{i.available_units}/{i.total_units}</Badge></td>
                   <td className="tabular-nums">{i.checked_out_units}</td>
                   <td>{i.attention_units > 0 ? <Badge tone="orange">{i.attention_units}</Badge> : "—"}</td>
+                  <td><WarrantySummary active={i.warranty_active_units} expired={i.warranty_expired_units} unknown={i.warranty_unknown_units} /></td>
                   <td className="text-xs">{i.home_project_name ?? "Crib"}</td>
                   <td className="text-right tabular-nums">{money((Number(i.purchase_value) || 0) * i.total_units)}</td>
                 </tr>

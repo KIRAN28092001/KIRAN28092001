@@ -13,7 +13,11 @@ export const getProfile = cache(async (): Promise<Profile> => {
   if (!user) redirect("/login");
   const { data } = await supabase.from("profiles").select("*").eq("id", user.id).single();
   if (!data) redirect("/auth/signout?error=profile");
-  if (!data.is_active) redirect("/auth/signout?error=inactive");
+  if (!data.is_active) {
+    if (data.approval_status === "pending_approval" || data.approval_status === "pending_verification") redirect("/auth/signout?error=pending");
+    if (data.approval_status === "rejected") redirect("/auth/signout?error=rejected");
+    redirect("/auth/signout?error=inactive");
+  }
   return data as Profile;
 });
 

@@ -2,10 +2,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Eye, EyeOff, Hourglass, Loader2, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { ensureSessionFromUrl } from "@/lib/supabase/hash-session";
 import { AuthFrame } from "@/components/auth/AuthFrame";
+import { CodeEntry } from "@/components/auth/CodeEntry";
 import { ROLE_LABEL } from "@/lib/utils";
 import type { Role } from "@/lib/types";
 
@@ -28,7 +29,10 @@ function strength(pw: string) {
 
 export default function AcceptInvitePage() {
   const router = useRouter();
-  const [state, setState] = useState<"loading" | "ready" | "invalid" | "already">("loading");
+  const [state, setState] = useState<"loading" | "code" | "ready" | "invalid" | "already" | "submitted">("loading");
+  const [codeEmail, setCodeEmail] = useState("");
+  const [emailEntered, setEmailEntered] = useState(false);
+  const [codeError, setCodeError] = useState<string | null>(null);
   const [invite, setInvite] = useState<Invite | null>(null);
   const [projects, setProjects] = useState<string[]>([]);
   const [linkError, setLinkError] = useState<string | null>(null);
@@ -39,13 +43,7 @@ export default function AcceptInvitePage() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    (async () => {
-      const res = await ensureSessionFromUrl();
-      if (!res.ok) {
-        setLinkError(res.error ?? null);
-        return setState("invalid");
-      }
+  async function loadInvite() {
       const supabase = createClient();
       const { data: auth } = await supabase.auth.getUser();
       const { data: inv } = await supabase
@@ -62,8 +60,33 @@ export default function AcceptInvitePage() {
         setProjects(((pm ?? []) as unknown as { project: { name: string } | null }[]).map((m) => m.project?.name ?? "").filter(Boolean));
       }
       setState(inv.status === "accepted" ? "already" : "ready");
+  }
+
+  useEffect(() => {
+    (async () => {
+      const res = await ensureSessionFromUrl();
+      if (!res.ok) {
+        // No link session: the invitee types the code from their e-mail instead.
+        setLinkError(res.error ?? null);
+        const email = new URLSearchParams(window.location.search).get("email") ?? "";
+        setCodeEmail(email);
+        setEmailEntered(!!email);
+        return setState("code");
+      }
+      await loadInvite();
     })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  async function verifyCode(code: string) {
+    setBusy(true);
+    setCodeError(null);
+    const { error } = await createClient().auth.verifyOtp({ email: codeEmail.trim().toLowerCase(), token: code, type: "invite" });
+    setBusy(false);
+    if (error) return setCodeError(/expired|invalid/i.test(error.message) ? "That code is invalid or has expired. Ask your administrator to resend the invitation." : error.message);
+    setState("loading");
+    await loadInvite();
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -87,17 +110,62 @@ export default function AcceptInvitePage() {
       const { data: auth } = await supabase.auth.getUser();
       await supabase.from("profiles").update({ phone: phone.trim() }).eq("id", auth.user!.id);
     }
-    router.replace("/dashboard");
-    router.refresh();
+    // The account now waits for administrator approval.
+    await supabase.auth.signOut();
+    setBusy(false);
+    setState("submitted");
   }
 
   const s = strength(pw);
   return (
-    <AuthFrame title="Welcome to Tool Connected" subtitle="Your administrator invited you. Set a password to activate your account.">
+    <AuthFrame title="Welcome to Tool Connected" subtitle="Your administrator invited you. Verify your e-mail, set a password, then an administrator approves your account.">
       {state === "loading" && (
         <div className="flex justify-center py-8" role="status" aria-live="polite">
           <Loader2 className="h-8 w-8 animate-spin text-zinc-600" aria-hidden />
           <span className="sr-only">Checking your invitation…</span>
+        </div>
+      )}
+      {state === "code" && (
+        <div className="space-y-3">
+          {!emailEntered ? (
+            <form
+              className="space-y-3"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (/^\S+@\S+\.\S+$/.test(codeEmail.trim())) setEmailEntered(true);
+              }}
+            >
+              <p className="text-sm text-zinc-700">Enter the e-mail address your invitation was sent to. Then type the verification code from the invitation e-mail.</p>
+              <div>
+                <label htmlFor="inv-email" className="label">E-mail</label>
+                <input id="inv-email" type="email" className="input" autoComplete="email" value={codeEmail} onChange={(e) => setCodeEmail(e.target.value)} />
+              </div>
+              <button className="btn btn-primary btn-lg w-full">Continue</button>
+            </form>
+          ) : (
+            <>
+              <CodeEntry
+                email={codeEmail}
+                onVerify={verifyCode}
+                busy={busy}
+                error={codeError}
+                onResend={async () => "Ask your administrator to resend the invitation for a new code."}
+              />
+              <button type="button" className="w-full text-sm font-bold text-amber-800 hover:underline" onClick={() => setEmailEntered(false)}>Use a different e-mail</button>
+            </>
+          )}
+          {linkError && <p className="text-xs text-zinc-600">{linkError}</p>}
+        </div>
+      )}
+      {state === "submitted" && (
+        <div className="space-y-4 text-center" role="status">
+          <div className="flex justify-center gap-3">
+            <CheckCircle2 className="h-10 w-10 text-emerald-700" aria-hidden />
+            <Hourglass className="h-10 w-10 text-amber-600" aria-hidden />
+          </div>
+          <p className="font-semibold">E-mail verified and password set.</p>
+          <p className="text-sm text-zinc-700">An administrator now needs to approve your account. You&apos;ll get an e-mail as soon as you can sign in.</p>
+          <Link href="/login" className="btn btn-primary w-full">Back to sign in</Link>
         </div>
       )}
       {state === "invalid" && (
@@ -110,8 +178,9 @@ export default function AcceptInvitePage() {
       )}
       {state === "already" && (
         <div className="space-y-3 text-center">
-          <p className="font-semibold">Your account is already active.</p>
-          <Link href="/dashboard" className="btn btn-primary w-full">Go to dashboard</Link>
+          <p className="font-semibold">You&apos;ve already completed this invitation.</p>
+          <p className="text-sm text-zinc-700">If an administrator has approved you, sign in. Otherwise you&apos;ll get an e-mail when you&apos;re approved.</p>
+          <Link href="/login" className="btn btn-primary w-full">Go to sign in</Link>
         </div>
       )}
       {state === "ready" && invite && (
@@ -152,7 +221,7 @@ export default function AcceptInvitePage() {
           </div>
           {error && <p className="field-error !text-red-700" role="alert">{error}</p>}
           <button className="btn btn-primary btn-lg w-full" disabled={busy}>
-            {busy && <Loader2 className="h-5 w-5 animate-spin" aria-hidden />} Activate my account
+            {busy && <Loader2 className="h-5 w-5 animate-spin" aria-hidden />} Set password &amp; request approval
           </button>
         </form>
       )}

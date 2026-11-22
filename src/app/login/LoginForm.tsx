@@ -56,7 +56,7 @@ export function LoginForm({ next, notice, supportEmail }: { next?: string; notic
           form: /invalid login/i.test(error.message)
             ? "E-mail or password is incorrect."
             : /email not confirmed/i.test(error.message)
-              ? "Your e-mail is not confirmed yet. Check your inbox."
+              ? "NOT_CONFIRMED"
               : /fetch|network/i.test(error.message)
                 ? "Can't reach the server. Check your connection and try again."
                 : error.message,
@@ -99,7 +99,15 @@ export function LoginForm({ next, notice, supportEmail }: { next?: string; notic
         )}
         {errors.form && (
           <div className="mb-4 flex items-start gap-2 rounded-xl border border-red-300 bg-red-50 p-3 text-sm font-semibold text-red-900" role="alert">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> {errors.form}
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            {errors.form === "NOT_CONFIRMED" ? (
+              <span>
+                Your e-mail isn&apos;t verified yet.{" "}
+                <Link className="underline" href={`/register?step=verify&email=${encodeURIComponent(email.trim().toLowerCase())}`}>Enter your verification code</Link>
+              </span>
+            ) : (
+              errors.form
+            )}
           </div>
         )}
 
@@ -181,9 +189,13 @@ export function LoginForm({ next, notice, supportEmail }: { next?: string; notic
           </button>
         </form>
 
-        <p className="mt-6 flex items-center justify-center gap-1.5 text-center text-sm text-zinc-700">
+        <Link href="/register" className="btn btn-outline mt-4 w-full border-zinc-400 bg-white/70 text-zinc-900 hover:bg-white">
+          New here? Create an account
+        </Link>
+
+        <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-sm text-zinc-700">
           <LifeBuoy className="h-4 w-4" aria-hidden />
-          Need access?{" "}
+          Need help?{" "}
           <a href={`mailto:${supportEmail}?subject=Tool%20Connected%20account%20support`} className="font-bold text-amber-800 underline-offset-2 hover:underline">
             Contact your administrator
           </a>

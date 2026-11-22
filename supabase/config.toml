@@ -30,19 +30,25 @@ file_size_limit = "10MiB"
 site_url = "http://localhost:3000"
 additional_redirect_urls = ["http://localhost:3000/auth/callback", "http://localhost:3000/reset-password", "http://localhost:3000/accept-invite"]
 jwt_expiry = 3600
-enable_signup = false
+enable_signup = true
 minimum_password_length = 10
 
 [auth.email]
-enable_signup = false
-enable_confirmations = false
+enable_signup = true
+enable_confirmations = true
+otp_length = 6
+otp_expiry = 3600
+
+[auth.email.template.confirmation]
+subject = "Your Tool Connected verification code"
+content_path = "./supabase/templates/confirm-signup.html"
 
 [auth.email.template.recovery]
 subject = "Reset your Tool Connected password"
 content_path = "./supabase/templates/recovery.html"
 
 [auth.email.template.invite]
-subject = "You're invited to Tool Connected"
+subject = "Your Tool Connected invitation code"
 content_path = "./supabase/templates/invite.html"
 
 [functions.send-notification-email]

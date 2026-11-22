@@ -258,6 +258,14 @@ begin
          || '-' || to_char(1000000 + abs(hashtext(u.unit_code)) % 8999999, 'FM0000000')
     from public.parent_tools pt where pt.id = u.parent_tool_id;
 
+  -- unit purchase dates + manufacturer warranties (mix of active and expired)
+  update public.tool_units u set purchase_date = pt.purchase_date,
+         warranty_expires_on = pt.purchase_date + case
+           when pt.purchase_value >= 1000 then interval '3 years'
+           when abs(hashtext(u.unit_code)) % 3 = 0 then interval '1 year'
+           else interval '2 years' end
+    from public.parent_tools pt where pt.id = u.parent_tool_id and pt.purchase_date is not null;
+
   -- spread creation dates over the last few months
   update public.parent_tools set created_at = now() - make_interval(days => 30 + (abs(hashtext(parent_code)) % 150));
   update public.tool_units u set created_at = pt.created_at from public.parent_tools pt where pt.id = u.parent_tool_id;

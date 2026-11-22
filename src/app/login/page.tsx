@@ -15,7 +15,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   } catch {}
 
   const notice =
-    params.error === "inactive"
+    params.error === "pending"
+      ? "Your registration is waiting for administrator approval. You'll get an e-mail when it's approved."
+      : params.error === "rejected"
+        ? "Your registration was not approved. Contact your administrator if you think this is a mistake."
+        : params.error === "inactive"
       ? "Your account is deactivated. Contact your administrator."
       : params.error === "link"
         ? "That link is invalid or has expired. Request a new one."

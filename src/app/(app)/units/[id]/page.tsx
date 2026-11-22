@@ -12,6 +12,7 @@ import { ActivityFeed } from "@/components/ActivityFeed";
 import { EvidencePhotos } from "@/components/EvidencePhotos";
 import { Section } from "@/components/lists";
 import { UnitActions } from "@/components/tools/UnitActions";
+import { WarrantyBadge } from "@/components/tools/WarrantyBadge";
 import { AUDIT_SELECT, CHECKOUT_SELECT, TRANSFER_SELECT, type Row } from "@/lib/queries";
 import { fmtDate, fmtDateTime, isOverdue, money } from "@/lib/utils";
 
@@ -70,7 +71,9 @@ export default async function UnitPage({ params }: { params: Promise<{ id: strin
             </div>
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
               <dt className="text-zinc-500">Parent code</dt><dd className="font-mono">{u.parent?.parent_code}</dd>
-              <dt className="text-zinc-500">Serial</dt><dd className="font-mono">{u.serial_number ?? "—"}</dd>
+              <dt className="text-zinc-500">Serial no.</dt><dd className="font-mono">{u.serial_number ?? "—"}</dd>
+              <dt className="text-zinc-500">Purchased</dt><dd>{fmtDate(u.purchase_date)}</dd>
+              <dt className="text-zinc-500">Warranty</dt><dd><WarrantyBadge expires={u.warranty_expires_on} /></dd>
               <dt className="text-zinc-500">Location</dt><dd>{u.location ?? "—"}</dd>
               <dt className="text-zinc-500">Holder</dt><dd className="font-semibold">{u.holder?.full_name ?? (u.current_holder_id ? "Crew member" : "—")}</dd>
               <dt className="text-zinc-500">Project</dt><dd>{u.project ? <Link className="link" href={`/projects/${u.project.id}`}>{u.project.name}</Link> : "—"}</dd>

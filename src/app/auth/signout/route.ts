@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
-const REASONS = new Set(["inactive", "profile"]);
+const REASONS = new Set(["inactive", "profile", "pending", "rejected"]);
 
 async function signOut(request: NextRequest, query: string) {
   const supabase = await createClient();
