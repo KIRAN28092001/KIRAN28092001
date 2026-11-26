@@ -10,6 +10,7 @@ import { ParentToolForm } from "@/components/tools/ParentToolForm";
 import { Section } from "@/components/lists";
 import { InventoryAdmin } from "./InventoryAdmin";
 import { WarrantyBadge } from "@/components/tools/WarrantyBadge";
+import { AssignToolButton } from "@/components/tools/AssignToolDialog";
 import { fmtDate } from "@/lib/utils";
 import type { Row } from "@/lib/queries";
 
@@ -40,7 +41,7 @@ export default async function InventoryDetailPage({ params, searchParams }: { pa
       <Section title={`Individual units (${(units ?? []).length})`} action={<InventoryAdmin toolId={t.id} archived={t.is_archived} isAdmin={profile.role === "admin"} parentCode={t.parent_code} purchaseDate={t.purchase_date} nextUnit={Math.max(0, ...((units ?? []) as Row[]).map((u) => u.unit_number)) + 1} />}>
         <div className="-mx-4 overflow-x-auto sm:-mx-5">
           <table className="table">
-            <thead><tr><th scope="col">Barcode</th><th scope="col">Unit</th><th scope="col">Serial no.</th><th scope="col">Warranty</th><th scope="col">Status</th><th scope="col">Condition</th><th scope="col">Holder / location</th><th scope="col">Next service</th></tr></thead>
+            <thead><tr><th scope="col">Barcode</th><th scope="col">Unit</th><th scope="col">Serial no.</th><th scope="col">Warranty</th><th scope="col">Status</th><th scope="col">Condition</th><th scope="col">Holder / location</th><th scope="col">Next service</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>
               {((units ?? []) as Row[]).map((u) => (
                 <tr key={u.id}>
@@ -52,6 +53,7 @@ export default async function InventoryDetailPage({ params, searchParams }: { pa
                   <td><ConditionBadge condition={u.condition} /></td>
                   <td className="text-sm">{u.holder?.full_name ? <>{u.holder.full_name}<div className="text-xs text-zinc-500">{u.project?.name}</div></> : u.location ?? "—"}</td>
                   <td className="whitespace-nowrap text-sm">{fmtDate(u.next_maintenance_due)}</td>
+                  <td>{u.status === "available" && <AssignToolButton unit={{ code: u.unit_code, name: t.name, projectId: t.home_project_id }} label="Assign" />}</td>
                 </tr>
               ))}
             </tbody>

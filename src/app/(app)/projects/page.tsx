@@ -30,14 +30,20 @@ export default async function ProjectsPage() {
       {(projects ?? []).length === 0 ? (
         <EmptyState icon={Building2} title="No projects">You haven't been assigned to a project yet.</EmptyState>
       ) : (
+        [
+          ["Active projects", ((projects ?? []) as Row[]).filter((p) => p.status !== "completed")],
+          ["Completed projects", ((projects ?? []) as Row[]).filter((p) => p.status === "completed")],
+        ].filter(([, list]) => (list as Row[]).length > 0).map(([heading, list]) => (
+        <section key={heading as string} className="space-y-3" aria-label={heading as string}>
+        <h2 className="text-lg font-extrabold">{heading as string} ({(list as Row[]).length})</h2>
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {((projects ?? []) as Row[]).map((p) => {
+          {(list as Row[]).map((p) => {
             const s = byProject.get(p.id);
             const leads = memberRows.filter((m) => m.project_id === p.id && m.member_role === "lead").map((m) => m.user?.full_name);
             const crew = memberRows.filter((m) => m.project_id === p.id && m.member_role === "member").length;
             return (
               <li key={p.id}>
-                <Link href={`/projects/${p.id}`} className="card card-pad block h-full transition hover:border-brand-yellow">
+                <Link href={`/projects/${p.id}`} className={`card card-pad block h-full transition hover:border-brand-yellow ${p.status === "completed" ? "opacity-75" : ""}`}>
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="text-xs font-bold uppercase tracking-wide text-zinc-500">{p.code}</div>
@@ -61,6 +67,8 @@ export default async function ProjectsPage() {
             );
           })}
         </ul>
+        </section>
+        ))
       )}
     </div>
   );

@@ -13,6 +13,7 @@ import { EvidencePhotos } from "@/components/EvidencePhotos";
 import { Section } from "@/components/lists";
 import { UnitActions } from "@/components/tools/UnitActions";
 import { WarrantyBadge } from "@/components/tools/WarrantyBadge";
+import { AssignToolButton } from "@/components/tools/AssignToolDialog";
 import { AUDIT_SELECT, CHECKOUT_SELECT, TRANSFER_SELECT, type Row } from "@/lib/queries";
 import { fmtDate, fmtDateTime, isOverdue, money } from "@/lib/utils";
 
@@ -85,6 +86,7 @@ export default async function UnitPage({ params }: { params: Promise<{ id: strin
               <dt className="text-zinc-500">Next service</dt><dd className={isOverdue(u.next_maintenance_due) ? "font-bold text-red-700 dark:text-red-400" : ""}>{fmtDate(u.next_maintenance_due)}</dd>
             </dl>
             {u.notes && <p className="rounded-lg bg-zinc-100 p-2 text-sm dark:bg-zinc-800">{u.notes}</p>}
+            {manage && u.status === "available" && <AssignToolButton unit={{ code: u.unit_code, name: u.parent?.name, projectId: u.current_project_id }} label="Assign to person" className="btn btn-primary w-full" />}
             {manage && <UnitActions unit={u} openMaintenance={openMaint} isStaff={isStaff(profile.role)} org={String(org?.value ?? "")} />}
           </div>
 

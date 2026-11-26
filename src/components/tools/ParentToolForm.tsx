@@ -11,15 +11,15 @@ import type { Row } from "@/lib/queries";
 
 type FormState = Record<string, string>;
 
-export function ParentToolForm({ categories, projects, tool }: { categories: Row[]; projects: Row[]; tool?: Row }) {
+export function ParentToolForm({ categories, projects, tool, prefill }: { categories: Row[]; projects: Row[]; tool?: Row; prefill?: { name?: string; brand?: string; model_number?: string; quantity?: string } }) {
   const router = useRouter();
   const toast = useToast();
   const [f, setF] = useState<FormState>({
-    name: tool?.name ?? "",
-    brand: tool?.brand ?? "",
+    name: tool?.name ?? prefill?.name ?? "",
+    brand: tool?.brand ?? prefill?.brand ?? "",
     category_id: tool?.category_id ?? "",
-    model_number: tool?.model_number ?? "",
-    quantity: tool ? String(tool.quantity) : "1",
+    model_number: tool?.model_number ?? prefill?.model_number ?? "",
+    quantity: tool ? String(tool.quantity) : prefill?.quantity && /^\d+$/.test(prefill.quantity) ? prefill.quantity : "1",
     purchase_date: tool?.purchase_date ?? "",
     purchase_value: tool?.purchase_value != null ? String(tool.purchase_value) : "",
     supplier: tool?.supplier ?? "",

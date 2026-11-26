@@ -9,6 +9,8 @@ import { ActivityFeed } from "@/components/ActivityFeed";
 import { CheckoutList, RequestList, TransferList, Section } from "@/components/lists";
 import { ProjectEditor } from "../ProjectEditor";
 import { MemberManager } from "./MemberManager";
+import { ProjectLifecycle, OutstandingActions } from "./ProjectLifecycle";
+import { AlertTriangle } from "lucide-react";
 import { AUDIT_SELECT, CHECKOUT_SELECT, REQUEST_SELECT, TRANSFER_SELECT, type Row } from "@/lib/queries";
 import { fmtDate } from "@/lib/utils";
 
@@ -21,6 +23,10 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const p = project as Row;
   const { data: isLead } = await supabase.rpc("is_project_lead", { p_project: id });
   const oversight = isStaff(profile.role) || isLead === true;
+  const { data: outstandingData } = p.status === "completed" && oversight ? await supabase.rpc("project_outstanding_tools", { p_project: id }) : { data: [] };
+  const outstanding = (outstandingData ?? []) as Row[];
+  const byPerson = new Map<string, Row[]>();
+  for (const o of outstanding) byPerson.set(o.holder_id, [...(byPerson.get(o.holder_id) ?? []), o]);
 
   const [{ data: members }, { data: custody }, { data: requests }, { data: transfers }, { data: activity }, { data: homeTools }, { data: candidates }] = await Promise.all([
     supabase.from("project_members").select("id, user_id, member_role, user:profiles(full_name, job_title, role)").eq("project_id", id).order("member_role"),
@@ -37,9 +43,46 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       <PageHeader
         back={{ href: "/projects", label: "Projects" }}
         title={p.name}
-        subtitle={<span className="flex flex-wrap items-center gap-2">{p.code} · <MapPin className="h-3 w-3" aria-hidden /> {p.location} · {fmtDate(p.start_date)} – {fmtDate(p.end_date)} <Badge tone={p.status === "active" ? "green" : "blue"}>{p.status.replace("_", " ")}</Badge></span>}
-        actions={profile.role === "admin" || isLead === true ? <ProjectEditor project={p} /> : undefined}
+        subtitle={<span className="flex flex-wrap items-center gap-2">{p.code} · <MapPin className="h-3 w-3" aria-hidden /> {p.location} · {fmtDate(p.start_date)} – {fmtDate(p.end_date)} <Badge tone={p.status === "active" ? "green" : p.status === "completed" ? "gray" : "blue"}>{p.status.replace("_", " ")}</Badge></span>}
+        actions={profile.role === "admin" || isLead === true ? (
+          <>
+            <ProjectEditor project={p} />
+            <ProjectLifecycle project={p} isAdmin={profile.role === "admin"} canComplete={profile.role === "admin" || isLead === true} />
+          </>
+        ) : undefined}
       />
+      {p.status === "completed" && (
+        <div className={`rounded-2xl border-2 p-4 ${outstanding.length ? "border-red-400 bg-red-50 dark:bg-red-950/30" : "border-emerald-400 bg-emerald-50 dark:bg-emerald-950/30"}`} role="status">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <div className="flex items-center gap-2 text-lg font-extrabold">
+                {outstanding.length ? <AlertTriangle className="h-5 w-5 text-red-600" aria-hidden /> : null}
+                Project completed{p.end_date ? ` on ${fmtDate(p.end_date)}` : ""} — {outstanding.length ? `${outstanding.length} tool(s) not returned by ${byPerson.size} person(s)` : "all tools returned"}
+              </div>
+              <p className="text-sm text-zinc-700 dark:text-zinc-300">The project is inactive. Its tools are now company tools with no project assigned.</p>
+            </div>
+            {oversight && outstanding.length > 0 && <OutstandingActions projectId={id} projectName={p.name} rows={outstanding} />}
+          </div>
+          {outstanding.length > 0 && (
+            <div className="mt-3 grid gap-3 md:grid-cols-2">
+              {[...byPerson.values()].map((items) => (
+                <div key={items[0].holder_id} className="rounded-xl bg-white p-3 text-sm dark:bg-zinc-900">
+                  <Link href={`/people/${items[0].holder_id}`} className="font-bold hover:underline">{items[0].holder_name}</Link>
+                  <span className="text-xs text-zinc-500">{items[0].holder_phone ? ` · ${items[0].holder_phone}` : ""} · {items[0].holder_email}</span>
+                  <ul className="mt-1 space-y-0.5">
+                    {items.map((o) => (
+                      <li key={o.checkout_id}>
+                        <Link href={`/units/${o.unit_id}`} className="font-mono font-bold hover:underline">{o.unit_code}</Link> {o.tool}
+                        <span className={`text-xs ${o.overdue ? "font-bold text-red-700 dark:text-red-400" : "text-zinc-500"}`}> · due {fmtDate(o.expected_return_date)}{o.overdue ? " (overdue)" : ""}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
       {p.description && <p className="text-zinc-700 dark:text-zinc-300">{p.description}</p>}
 
       <div className="grid gap-5 lg:grid-cols-3">

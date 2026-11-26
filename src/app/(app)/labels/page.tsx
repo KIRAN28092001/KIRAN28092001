@@ -6,7 +6,7 @@ import type { Row } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Barcode Label Center" };
 
-export default async function LabelsPage({ searchParams }: { searchParams: Promise<{ parent?: string }> }) {
+export default async function LabelsPage({ searchParams }: { searchParams: Promise<{ parent?: string; parents?: string }> }) {
   const sp = await searchParams;
   await requireRole(["admin", "inventory_manager", "project_lead"]);
   const supabase = await createClient();
@@ -24,7 +24,7 @@ export default async function LabelsPage({ searchParams }: { searchParams: Promi
       labels={(labels ?? []) as Row[]}
       org={String(s.organization_name ?? "")}
       defaultSize={(s.label_size as "2x1" | "3x2" | "4x6") ?? "2x1"}
-      initialParent={sp.parent ?? null}
+      initialParents={[...(sp.parent ? [sp.parent] : []), ...(sp.parents ? sp.parents.split(",") : [])]}
     />
   );
 }

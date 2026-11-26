@@ -7,6 +7,7 @@ import { ToolImage } from "@/components/ToolImage";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { RequestToolDialog, type RequestTarget } from "@/components/tools/RequestToolDialog";
+import { NewToolRequestButton } from "@/components/tools/NewToolRequestDialog";
 import { cn } from "@/lib/utils";
 import type { CatalogItem, Category } from "@/lib/types";
 
@@ -93,9 +94,12 @@ export function CatalogBrowser({
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Request a tool</h1>
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">Search by name, brand, category, parent code, serial or barcode — or scan a label.</p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Request a tool</h1>
+          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">Search by name, brand, category, parent code, serial or barcode — or scan a label.</p>
+        </div>
+        <NewToolRequestButton projects={requestProjects} categories={categories} initialName={q} label="Need a tool we don't have?" />
       </div>
 
       {/* Search bar */}
@@ -219,8 +223,8 @@ export function CatalogBrowser({
       </p>
 
       {filtered.length === 0 ? (
-        <EmptyState icon={PackageX} title="No tools match">
-          Try a different search, or clear filters. You can also scan the barcode on the tool label.
+        <EmptyState icon={PackageX} title="No tools match" action={<NewToolRequestButton projects={requestProjects} categories={categories} initialName={q} className="btn btn-primary" label="Request this as a new tool" />}>
+          Try a different search or clear filters. If the company doesn&apos;t have this tool, describe it and your Project Lead and the tool crib will review it.
         </EmptyState>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

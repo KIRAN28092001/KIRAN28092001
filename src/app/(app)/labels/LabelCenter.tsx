@@ -1,8 +1,7 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Download, FileImage, Printer, Search } from "lucide-react";
-import { Barcode } from "@/components/barcode/Barcode";
-import { LABEL_SIZES, downloadPDF, downloadPNG, type LabelData, type LabelSize } from "@/components/barcode/export";
+import { LABEL_SIZES, downloadPDF, downloadPNG, printLabelsPDF, renderLabelCanvas, type LabelData, type LabelSize } from "@/components/barcode/export";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Badge } from "@/components/ui/Badge";
 import { useToast } from "@/components/ui/Toast";
@@ -10,14 +9,14 @@ import { createClient } from "@/lib/supabase/client";
 import { fmtDate } from "@/lib/utils";
 import type { Row } from "@/lib/queries";
 
-export function LabelCenter({ parents, units, labels, org, defaultSize, initialParent }: { parents: Row[]; units: Row[]; labels: Row[]; org: string; defaultSize: LabelSize; initialParent: string | null }) {
+export function LabelCenter({ parents, units, labels, org, defaultSize, initialParents }: { parents: Row[]; units: Row[]; labels: Row[]; org: string; defaultSize: LabelSize; initialParents: string[] }) {
   const toast = useToast();
   const [q, setQ] = useState("");
   const [onlyUnprinted, setOnlyUnprinted] = useState(false);
   const [size, setSize] = useState<LabelSize>(defaultSize);
   const [layout, setLayout] = useState<"roll" | "sheet">("sheet");
   const [includeParent, setIncludeParent] = useState(false);
-  const [selected, setSelected] = useState<Set<string>>(() => new Set(initialParent ? units.filter((u) => u.parent_tool_id === initialParent).map((u) => u.id) : []));
+  const [selected, setSelected] = useState<Set<string>>(() => new Set(units.filter((u) => initialParents.includes(u.parent_tool_id)).map((u) => u.id)));
   const parentById = useMemo(() => new Map(parents.map((p) => [p.id, p])), [parents]);
   const printInfo = useMemo(() => new Map(labels.filter((l) => l.unit_id).map((l) => [l.unit_id, l])), [labels]);
 
@@ -70,9 +69,22 @@ export function LabelCenter({ parents, units, labels, org, defaultSize, initialP
   }
   async function print() {
     if (!labelData.length) return toast("error", "Select at least one unit");
+    toast("info", `Preparing ${labelData.length} label(s) for printing…`);
+    await printLabelsPDF(labelData, size, layout);
     await record();
-    window.print();
   }
+
+  // Preview uses the exact same renderer as the PDF / print output
+  const PREVIEW_MAX = 48;
+  const [previews, setPreviews] = useState<{ code: string; src: string }[]>([]);
+  const previewKey = labelData.slice(0, PREVIEW_MAX).map((l) => l.code).join("|") + size;
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setPreviews(labelData.slice(0, PREVIEW_MAX).map((l) => ({ code: l.code, src: renderLabelCanvas(l, size, 150).toDataURL("image/png") })));
+    }, 150);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [previewKey]);
 
   const { w, h } = LABEL_SIZES[size];
 
@@ -132,25 +144,24 @@ export function LabelCenter({ parents, units, labels, org, defaultSize, initialP
             <div className="grid gap-2">
               <button className="btn btn-primary btn-lg" onClick={pdf}><Download className="h-5 w-5" aria-hidden /> Download PDF ({labelData.length})</button>
               <button className="btn btn-outline" onClick={png}><FileImage className="h-5 w-5" aria-hidden /> Download PNG</button>
-              <button className="btn btn-outline" onClick={print}><Printer className="h-5 w-5" aria-hidden /> Print preview</button>
+              <button className="btn btn-outline" onClick={print}><Printer className="h-5 w-5" aria-hidden /> Print ({labelData.length})</button>
+              <p className="help">Printing opens the exact-size PDF. In the print dialog choose <strong>Actual size / Scale 100%</strong> (not “Fit to page”) and, for thermal printers, the matching label stock.</p>
             </div>
           </div>
         </div>
         {labelData.length > 0 && <h2 className="mb-2 mt-6 text-lg font-extrabold">Preview</h2>}
       </div>
 
-      {/* Printable preview (also used by window.print) */}
-      <div className="flex flex-wrap gap-3 print:gap-1">
-        {labelData.slice(0, 120).map((l) => (
-          <div key={l.code} className="flex flex-col justify-between overflow-hidden rounded-md border border-zinc-300 bg-white p-1.5 text-black print:break-inside-avoid print:rounded-none" style={{ width: `${w}in`, height: `${h}in` }}>
-            <div className="truncate text-[9px] font-bold leading-tight">{l.title}</div>
-            {l.subtitle && <div className="truncate text-[8px] leading-tight">{l.subtitle}</div>}
-            <Barcode value={l.code} height={size === "2x1" ? 30 : 60} width={1.3} fontSize={10} className="mx-auto h-auto max-h-full w-full" />
-            {org && <div className="truncate text-[7px] text-zinc-600">{org}</div>}
-          </div>
-        ))}
-      </div>
-      {labelData.length > 120 && <p className="no-print text-sm text-zinc-500">Showing first 120 labels — the PDF includes all {labelData.length}.</p>}
+      {/* Preview — identical pixels to the printed / PDF labels */}
+      {previews.length > 0 && (
+        <div className="flex flex-wrap gap-3">
+          {previews.map((p) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={p.code} src={p.src} alt={`Label ${p.code}`} className="rounded-md border border-zinc-300 bg-white shadow-sm" style={{ width: `${w}in`, height: `${h}in` }} />
+          ))}
+        </div>
+      )}
+      {labelData.length > PREVIEW_MAX && <p className="text-sm text-zinc-500">Previewing the first {PREVIEW_MAX} labels — Print and PDF include all {labelData.length}.</p>}
     </div>
   );
 }

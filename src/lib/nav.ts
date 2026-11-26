@@ -19,6 +19,7 @@ export const NAV: NavItem[] = [
   { href: "/pick-tickets", label: "Pick Tickets", icon: "PackageCheck", roles: ["admin", "inventory_manager", "project_lead"] },
   { href: "/transfers", label: "Transfers", icon: "ArrowLeftRight", roles: ALL },
   { href: "/projects", label: "Projects", icon: "Building2", roles: ALL },
+  { href: "/people", label: "People", icon: "HardHat", roles: ["admin", "inventory_manager", "project_lead"] },
   { href: "/inventory", label: "Inventory", icon: "Boxes", roles: ["admin", "inventory_manager", "project_lead"] },
   { href: "/labels", label: "Barcode Labels", icon: "Barcode", roles: ["admin", "inventory_manager", "project_lead"] },
   { href: "/reports", label: "Reports", icon: "BarChart3", roles: ["admin", "inventory_manager", "project_lead"] },

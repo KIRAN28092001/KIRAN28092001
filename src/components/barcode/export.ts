@@ -15,61 +15,91 @@ export const LABEL_SIZES = {
 } as const;
 export type LabelSize = keyof typeof LABEL_SIZES;
 
-/** Draw one label onto a canvas at the given DPI. */
-export function renderLabelCanvas(data: LabelData, size: LabelSize = "2x1", dpi = 300): HTMLCanvasElement {
-  const { w, h } = LABEL_SIZES[size];
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(w * dpi);
-  canvas.height = Math.round(h * dpi);
-  const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  const pad = Math.round(dpi * 0.06);
-  const titleSize = Math.round(dpi * (size === "2x1" ? 0.085 : 0.13));
-  const subSize = Math.round(titleSize * 0.8);
-
-  // header bar
-  ctx.fillStyle = "#111";
-  ctx.font = `bold ${titleSize}px sans-serif`;
-  ctx.textBaseline = "top";
-  const title = fit(ctx, data.title, canvas.width - pad * 2);
-  ctx.fillText(title, pad, pad);
-  let y = pad + titleSize * 1.15;
-  if (data.subtitle) {
-    ctx.font = `${subSize}px sans-serif`;
-    ctx.fillText(fit(ctx, data.subtitle, canvas.width - pad * 2), pad, y);
-    y += subSize * 1.2;
-  }
-
-  const bc = document.createElement("canvas");
-  JsBarcode(bc, data.code, {
-    format: "CODE128",
-    width: Math.max(2, Math.round(dpi / 100)),
-    height: Math.round(canvas.height - y - pad * 2 - (data.org ? subSize * 1.3 : 0) - dpi * 0.12),
-    displayValue: true,
-    fontSize: Math.round(subSize * 1.05),
-    font: "monospace",
-    margin: 0,
-  });
-  const maxW = canvas.width - pad * 2;
-  const scale = Math.min(1, maxW / bc.width);
-  const bw = bc.width * scale;
-  ctx.drawImage(bc, (canvas.width - bw) / 2, y + pad / 2, bw, bc.height);
-  if (data.org) {
-    ctx.font = `${Math.round(subSize * 0.85)}px sans-serif`;
-    ctx.fillStyle = "#444";
-    ctx.textBaseline = "bottom";
-    ctx.fillText(fit(ctx, data.org, maxW), pad, canvas.height - pad / 2);
-  }
-  return canvas;
-}
-
 function fit(ctx: CanvasRenderingContext2D, text: string, max: number) {
   if (ctx.measureText(text).width <= max) return text;
   let t = text;
   while (t.length > 3 && ctx.measureText(t + "…").width > max) t = t.slice(0, -1);
   return t + "…";
+}
+
+/**
+ * Draw one label onto a canvas at the given DPI.
+ *
+ * Layout is computed top-down so every element is guaranteed to fit inside the
+ * label: text rows get fixed fractions of the label height, and the barcode bars
+ * fill exactly the space that is left (never more). Bar module width is an integer
+ * number of pixels so the barcode stays crisp and scannable.
+ */
+export function renderLabelCanvas(data: LabelData, size: LabelSize = "2x1", dpi = 300): HTMLCanvasElement {
+  const { w, h } = LABEL_SIZES[size];
+  const W = Math.round(w * dpi);
+  const H = Math.round(h * dpi);
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, W, H);
+
+  // Safe margin: 0.08" on every side (printers rarely print to the very edge)
+  const pad = Math.round(dpi * 0.08);
+  const innerW = W - pad * 2;
+  const innerH = H - pad * 2;
+
+  // Row heights scale with the smaller label dimension so 2x1 and 4x6 both look right
+  const unit = Math.min(w, h * 2) * dpi; // 2x1 → 600, 3x2 → 900, 4x6 → 1200
+  const titlePx = Math.max(18, Math.round(unit * 0.05));
+  const subPx = Math.max(14, Math.round(titlePx * 0.78));
+  const codePx = Math.max(16, Math.round(titlePx * 0.9));
+  const orgPx = Math.max(12, Math.round(subPx * 0.85));
+  const gap = Math.max(3, Math.round(titlePx * 0.25));
+
+  let y = pad;
+  ctx.fillStyle = "#111";
+  ctx.textBaseline = "top";
+
+  ctx.font = `bold ${titlePx}px Arial, sans-serif`;
+  ctx.fillText(fit(ctx, data.title, innerW), pad, y);
+  y += titlePx + gap;
+
+  if (data.subtitle) {
+    ctx.font = `${subPx}px Arial, sans-serif`;
+    ctx.fillStyle = "#333";
+    ctx.fillText(fit(ctx, data.subtitle, innerW), pad, y);
+    y += subPx + gap;
+  }
+
+  // Reserve the bottom rows: human-readable code, then optional organization line
+  const bottomReserve = codePx + gap + (data.org ? orgPx + gap : 0);
+  const barTop = y + gap;
+  const barH = Math.max(10, pad + innerH - bottomReserve - barTop);
+
+  // Measure modules at 1px per module, then choose the largest integer width that fits
+  const probe = document.createElement("canvas");
+  JsBarcode(probe, data.code, { format: "CODE128", width: 1, height: 10, displayValue: false, margin: 0 });
+  const modules = probe.width;
+  const moduleW = Math.max(1, Math.floor(innerW / modules));
+  const bars = document.createElement("canvas");
+  JsBarcode(bars, data.code, { format: "CODE128", width: moduleW, height: barH, displayValue: false, margin: 0, background: "#ffffff", lineColor: "#000000" });
+  const drawW = Math.min(bars.width, innerW); // only shrinks if one module per px still doesn't fit
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(bars, pad + (innerW - drawW) / 2, barTop, drawW, barH);
+
+  // Human-readable code under the bars
+  let ty = barTop + barH + gap;
+  ctx.fillStyle = "#000";
+  ctx.font = `bold ${codePx}px "Courier New", monospace`;
+  ctx.textAlign = "center";
+  ctx.fillText(fit(ctx, data.code, innerW), W / 2, ty);
+  ty += codePx + gap;
+
+  if (data.org) {
+    ctx.font = `${orgPx}px Arial, sans-serif`;
+    ctx.fillStyle = "#555";
+    ctx.fillText(fit(ctx, data.org, innerW), W / 2, ty);
+  }
+  ctx.textAlign = "left";
+  return canvas;
 }
 
 export function downloadPNG(data: LabelData, size: LabelSize = "2x1") {
@@ -80,20 +110,20 @@ export function downloadPNG(data: LabelData, size: LabelSize = "2x1") {
   a.click();
 }
 
-/** One label per PDF page sized exactly to the label stock (thermal printers), or a Letter sheet grid. */
-export async function downloadPDF(labels: LabelData[], size: LabelSize = "2x1", layout: "roll" | "sheet" = "roll", filename = "labels.pdf") {
+/** Build the label PDF: one label per page sized exactly to the stock (thermal), or a Letter sheet grid. */
+export async function buildLabelsPDF(labels: LabelData[], size: LabelSize = "2x1", layout: "roll" | "sheet" = "roll") {
   const { jsPDF } = await import("jspdf");
   const { w, h } = LABEL_SIZES[size];
+  const orientation = w > h ? "landscape" : "portrait";
   if (layout === "roll") {
-    const doc = new jsPDF({ unit: "in", format: [w, h], orientation: w > h ? "landscape" : "portrait" });
+    const doc = new jsPDF({ unit: "in", format: [w, h], orientation });
     labels.forEach((l, i) => {
-      if (i > 0) doc.addPage([w, h], w > h ? "landscape" : "portrait");
+      if (i > 0) doc.addPage([w, h], orientation);
       doc.addImage(renderLabelCanvas(l, size).toDataURL("image/png"), "PNG", 0, 0, w, h);
     });
-    doc.save(filename);
-    return;
+    return doc;
   }
-  // Letter sheet grid with 0.5" margins
+  // Letter sheet grid with 0.5" margins and 0.125" gutters; labels never cross a page edge
   const doc = new jsPDF({ unit: "in", format: "letter" });
   const margin = 0.5;
   const gap = 0.125;
@@ -106,7 +136,26 @@ export async function downloadPDF(labels: LabelData[], size: LabelSize = "2x1", 
     const y = margin + Math.floor(idx / cols) * (h + gap);
     doc.addImage(renderLabelCanvas(l, size).toDataURL("image/png"), "PNG", x, y, w, h);
     doc.setDrawColor(200);
+    doc.setLineWidth(0.005);
     doc.rect(x, y, w, h);
   });
+  return doc;
+}
+
+export async function downloadPDF(labels: LabelData[], size: LabelSize = "2x1", layout: "roll" | "sheet" = "roll", filename = "labels.pdf") {
+  const doc = await buildLabelsPDF(labels, size, layout);
   doc.save(filename);
+}
+
+/** Open the exact label PDF in a new tab so the browser prints it at true size. */
+export async function printLabelsPDF(labels: LabelData[], size: LabelSize = "2x1", layout: "roll" | "sheet" = "roll") {
+  const win = window.open("", "_blank"); // open synchronously so pop-up blockers allow it
+  const doc = await buildLabelsPDF(labels, size, layout);
+  const url = URL.createObjectURL(doc.output("blob"));
+  if (win) {
+    win.location.href = url;
+  } else {
+    window.location.href = url;
+  }
+  return url;
 }

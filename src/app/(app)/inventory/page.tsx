@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Plus, Tag, ScanLine } from "lucide-react";
+import { Plus, Tag, ScanLine, FileSpreadsheet } from "lucide-react";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -26,6 +26,7 @@ export default async function InventoryPage() {
         actions={
           <>
             <Link href="/inventory/new" className="btn btn-primary"><Plus className="h-5 w-5" aria-hidden /> Add tool</Link>
+            <Link href="/inventory/import" className="btn btn-outline"><FileSpreadsheet className="h-5 w-5" aria-hidden /> Import from Excel</Link>
             <Link href="/labels" className="btn btn-outline"><Tag className="h-5 w-5" aria-hidden /> Print labels</Link>
             <Link href="/scanner?mode=return" className="btn btn-outline"><ScanLine className="h-5 w-5" aria-hidden /> Check-in</Link>
           </>

@@ -191,7 +191,7 @@ export function UserManager({ meId, users, members, projects, holding, invitatio
           <tbody>
             {shown.map((u) => (
               <tr key={u.id}>
-                <td><div className="font-semibold">{u.full_name}{u.id === meId && " (you)"}</div><div className="text-xs text-zinc-500">{u.email}{u.job_title ? ` · ${u.job_title}` : ""}</div></td>
+                <td><a href={`/people/${u.id}`} className="font-semibold hover:underline">{u.full_name}{u.id === meId && " (you)"}</a><div className="text-xs text-zinc-500">{u.email}{u.job_title ? ` · ${u.job_title}` : ""}</div></td>
                 <td><Badge tone={ROLE_TONE[u.role as Role]} dot={false}>{ROLE_LABEL[u.role as Role]}</Badge></td>
                 <td className="font-mono text-xs">{u.employee_code ?? "—"}</td>
                 <td className="text-xs">{projectsOf(u.id).map((m) => `${m.project?.name}${m.member_role === "lead" ? " (lead)" : ""}`).join(", ") || "—"}</td>
