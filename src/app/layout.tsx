@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Barlow } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/Toast";
 
@@ -18,12 +19,14 @@ export const viewport: Viewport = {
   ],
 };
 
+const barlow = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-sans", display: "swap" });
+
 // Apply the saved theme before paint to avoid a flash.
 const themeScript = `try{var t=localStorage.getItem('tc-theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning style={{ ["--font-sans" as string]: "'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" }}>
+    <html lang="en" suppressHydrationWarning className={barlow.variable}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
