@@ -16,12 +16,23 @@ const CONDS = [
   ["damaged", "Damaged"],
 ] as const;
 
-export function TransferForm({ me, units, members, projects, initialCode, userId }: { me: { id: string; name: string }; units: Row[]; members: Row[]; projects: Row[]; initialCode: string; userId: string }) {
+export function TransferForm({ me, units, targets, initialCode, userId }: { me: { id: string; name: string }; units: Row[]; targets: Row[]; initialCode: string; userId: string }) {
   const router = useRouter();
   const toast = useToast();
   const [code, setCode] = useState(initialCode.toUpperCase());
   const unit = units.find((u) => u.unit_code === code);
-  const [projectId, setProjectId] = useState<string>(unit?.current_project_id ?? projects[0]?.id ?? "");
+  const projects = targets;
+  const projectName = (id?: string | null) => {
+    const p = projects.find((x) => x.id === id);
+    return p ? `${p.name}${p.code ? ` (${p.code})` : ""}` : undefined;
+  };
+  // Project the tool is on now (null if it isn't on an active project)
+  const currentProject = unit?.current_project_id && projectName(unit.current_project_id) ? unit.current_project_id : null;
+  const [dest, setDest] = useState<"same" | "other">("same");
+  const [otherProject, setOtherProject] = useState("");
+  const mode = currentProject ? dest : "other";
+  const projectId = mode === "same" ? currentProject ?? "" : otherProject;
+  const otherProjects = projects.filter((p) => p.id !== currentProject);
   const [toUser, setToUser] = useState("");
   const [reason, setReason] = useState("");
   const [condition, setCondition] = useState("good");
@@ -33,12 +44,11 @@ export function TransferForm({ me, units, members, projects, initialCode, userId
 
   const receivers = useMemo(() => {
     const seen = new Set<string>();
-    return members
-      .filter((m) => m.project_id === projectId && m.user && m.user.id !== (unit?.current_holder_id ?? me.id))
-      .map((m) => m.user)
-      .filter((u) => (seen.has(u.id) ? false : (seen.add(u.id), true)))
-      .sort((a, b) => a.full_name.localeCompare(b.full_name));
-  }, [members, projectId, unit, me.id]);
+    const crew = (projects.find((p) => p.id === projectId)?.crew ?? []) as Row[];
+    return crew
+      .filter((u) => u.id !== (unit?.current_holder_id ?? me.id))
+      .filter((u) => (seen.has(u.id) ? false : (seen.add(u.id), true)));
+  }, [projects, projectId, unit, me.id]);
 
   function pickUnit(c: string) {
     const up = c.toUpperCase();
@@ -47,14 +57,16 @@ export function TransferForm({ me, units, members, projects, initialCode, userId
     if (!u) setErrors({ code: `${up} is not a checked-out tool you can transfer.` });
     else {
       setErrors({});
-      if (u.current_project_id) setProjectId(u.current_project_id);
+      setDest("same");
+      setOtherProject("");
+      setToUser("");
     }
   }
 
   function validate() {
     const e: Record<string, string> = {};
     if (!unit) e.code = "Scan or select the tool you are handing over";
-    if (!projectId) e.project = "Choose a project";
+    if (!projectId) e.project = mode === "other" ? "Choose the project the tool is going to" : "Choose a project";
     if (!toUser) e.to = "Choose who is receiving the tool";
     if (reason.trim().length < 3) e.reason = "Give a short reason";
     setErrors(e);
@@ -119,26 +131,49 @@ export function TransferForm({ me, units, members, projects, initialCode, userId
         {errors.code && <p className="field-error">{errors.code}</p>}
       </fieldset>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <span className="label">Current holder</span>
-          <div className="input flex items-center bg-zinc-100 dark:bg-zinc-800">{unit ? (unit.current_holder_id === me.id ? `${me.name} (you)` : unit.holder?.full_name) : me.name}</div>
-        </div>
-        <div>
-          <label htmlFor="tf-project" className="label">2. Project <span className="text-red-700">*</span></label>
-          <select id="tf-project" className="input" value={projectId} onChange={(e) => { setProjectId(e.target.value); setToUser(""); }}>
-            {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-          </select>
-          {errors.project && <p className="field-error">{errors.project}</p>}
+      <div>
+        <span className="label">Current holder</span>
+        <div className="input flex items-center bg-zinc-100 dark:bg-zinc-800">
+          {unit ? (unit.current_holder_id === me.id ? `${me.name} (you)` : unit.holder?.full_name) : me.name}
+          {currentProject && <span className="ml-1 text-zinc-500">· {projectName(currentProject)}</span>}
         </div>
       </div>
 
+      <fieldset>
+        <legend className="label">2. Where is the tool going? <span className="text-red-700">*</span></legend>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {currentProject && (
+            <label className={cn("flex min-h-[56px] cursor-pointer flex-col justify-center rounded-xl border-2 px-3 py-2", mode === "same" ? "border-brand-charcoal bg-brand-charcoal text-brand-yellow dark:border-brand-yellow" : "border-zinc-300 dark:border-zinc-700")}>
+              <input type="radio" name="dest" checked={mode === "same"} onChange={() => { setDest("same"); setToUser(""); }} className="sr-only" />
+              <span className="font-bold">Same project</span>
+              <span className="text-xs opacity-80">{projectName(currentProject)}</span>
+            </label>
+          )}
+          <label className={cn("flex min-h-[56px] cursor-pointer flex-col justify-center rounded-xl border-2 px-3 py-2", mode === "other" ? "border-brand-charcoal bg-brand-charcoal text-brand-yellow dark:border-brand-yellow" : "border-zinc-300 dark:border-zinc-700")}>
+            <input type="radio" name="dest" checked={mode === "other"} onChange={() => { setDest("other"); setToUser(""); }} className="sr-only" />
+            <span className="font-bold">Another project</span>
+            <span className="text-xs opacity-80">Move the tool to a different job</span>
+          </label>
+        </div>
+        {mode === "other" && (
+          <div className="mt-3">
+            <label htmlFor="tf-project" className="label">Project it is going to</label>
+            <select id="tf-project" className="input" value={otherProject} onChange={(e) => { setOtherProject(e.target.value); setToUser(""); }} aria-invalid={!!errors.project}>
+              <option value="">Select project…</option>
+              {otherProjects.map((p) => <option key={p.id} value={p.id}>{p.name}{p.code ? ` (${p.code})` : ""}</option>)}
+            </select>
+          </div>
+        )}
+        {errors.project && <p className="field-error">{errors.project}</p>}
+      </fieldset>
+
       <div>
-        <label htmlFor="tf-to" className="label">3. Receiving employee <span className="text-red-700">*</span></label>
-        <select id="tf-to" className="input" value={toUser} onChange={(e) => setToUser(e.target.value)} aria-invalid={!!errors.to}>
-          <option value="">Select a crew member on this project…</option>
-          {receivers.map((r) => <option key={r.id} value={r.id}>{r.full_name}{r.job_title ? ` · ${r.job_title}` : ""}</option>)}
+        <label htmlFor="tf-to" className="label">3. Receiving crew member <span className="text-red-700">*</span></label>
+        <select id="tf-to" className="input" value={toUser} onChange={(e) => setToUser(e.target.value)} aria-invalid={!!errors.to} disabled={!projectId}>
+          <option value="">{projectId ? `Select a crew member on ${projectName(projectId)}…` : "Choose the project first"}</option>
+          {receivers.map((r) => <option key={r.id} value={r.id}>{r.full_name}{r.job_title ? ` · ${r.job_title}` : ""}{r.member_role === "lead" ? " (Lead)" : ""}</option>)}
         </select>
+        {projectId && receivers.length === 0 && <p className="help">Nobody else is on this project yet. Ask an Admin or the Project Lead to add the crew.</p>}
         {errors.to && <p className="field-error">{errors.to}</p>}
       </div>
 
@@ -169,7 +204,7 @@ export function TransferForm({ me, units, members, projects, initialCode, userId
       <button type="submit" className="btn btn-primary btn-lg w-full">Review transfer</button>
 
       <ConfirmDialog open={confirm} onClose={() => setConfirm(false)} onConfirm={submit} busy={busy} title="Send this transfer?" confirmLabel="Send transfer">
-        <p><span className="font-mono font-bold">{code}</span> goes to <strong>{receiverName}</strong> on {projects.find((p) => p.id === projectId)?.name}. The tool shows as <em>In Transfer</em> until they scan or confirm receipt. You remain responsible until then.</p>
+        <p><span className="font-mono font-bold">{code}</span> goes to <strong>{receiverName}</strong> on {projectName(projectId)}{mode === "other" && currentProject ? <> (moving from {projectName(currentProject)})</> : null}. The tool shows as <em>In Transfer</em> until they scan or confirm receipt. You remain responsible until then.</p>
       </ConfirmDialog>
     </form>
   );
