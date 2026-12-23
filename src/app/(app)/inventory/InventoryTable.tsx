@@ -64,7 +64,7 @@ export function InventoryTable({ items, categories }: { items: CatalogItem[]; ca
         <table className="t">
           <caption className="sr-only">Inventory list</caption>
           <thead>
-            <tr><th scope="col">Tool</th><th scope="col">Parent code</th><th scope="col">Category</th><th scope="col" className="text-right">Avail / Total</th><th scope="col">Out</th><th scope="col">Attention</th><th scope="col">Warranty</th><th scope="col">Home</th><th scope="col" className="text-right">Value</th></tr>
+            <tr><th scope="col">Tool</th><th scope="col">Parent code</th><th scope="col">Category</th><th scope="col" className="text-right">Avail / Total</th><th scope="col" className="hide-md">Out</th><th scope="col" className="hide-md">Attention</th><th scope="col">Warranty</th><th scope="col">Home</th><th scope="col" className="text-right">Value</th></tr>
           </thead>
           <tbody>
             {rows.map((i) => {
@@ -72,7 +72,7 @@ export function InventoryTable({ items, categories }: { items: CatalogItem[]; ca
               return (
                 <tr key={i.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/40">
                   <td>
-                    <Link href={`/inventory/${i.id}`} className="flex items-center gap-2 font-semibold hover:underline">
+                    <Link href={`/inventory/${i.id}`} className="flex min-w-[200px] items-center gap-2 font-semibold hover:underline">
                       <ToolImage src={i.image_url ?? i.category_image_url} alt="" className="h-10 w-10 shrink-0" />
                       <span><span className="block">{i.name}</span><span className="text-xs font-normal text-zinc-500">{i.brand}{i.is_archived ? " · archived" : ""}</span></span>
                     </Link>
@@ -80,8 +80,8 @@ export function InventoryTable({ items, categories }: { items: CatalogItem[]; ca
                   <td className="font-mono text-xs">{i.parent_code}</td>
                   <td>{i.category_name}</td>
                   <td className="text-right"><Badge tone={i.available_units === 0 ? "red" : low ? "yellow" : "green"}>{i.available_units}/{i.total_units}</Badge></td>
-                  <td className="tabular-nums">{i.checked_out_units}</td>
-                  <td>{i.attention_units > 0 ? <Badge tone="orange">{i.attention_units}</Badge> : "-"}</td>
+                  <td className="hide-md tabular-nums">{i.checked_out_units}</td>
+                  <td className="hide-md">{i.attention_units > 0 ? <Badge tone="orange">{i.attention_units}</Badge> : "-"}</td>
                   <td><WarrantySummary active={i.warranty_active_units} expired={i.warranty_expired_units} unknown={i.warranty_unknown_units} /></td>
                   <td className="text-xs">{i.home_project_name ?? "Crib"}</td>
                   <td className="text-right tabular-nums">{money((Number(i.purchase_value) || 0) * i.total_units)}</td>

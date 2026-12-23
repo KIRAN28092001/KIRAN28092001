@@ -117,3 +117,30 @@ dialog.modal .mb{overflow:auto;flex:1}
 
 /* A bare heading straight under the header band starts below it instead of overlapping it. */
 .ph:has(+ :is(h2,h3,p)){margin-bottom:18px}
+
+/* Sidebar on short screens (laptops, zoomed browsers): the brand and footer stay put and the
+   nav scrolls between them, so the last items are never cut off. */
+.side .brand,.side .side-foot{flex:none}
+.side .nav{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+.side .nav::-webkit-scrollbar{width:6px}
+.side .nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:3px}
+@media (max-height:760px){
+  .side .nav{padding-top:8px;padding-bottom:8px}
+  .side .nav a{padding-top:6px;padding-bottom:6px}
+  .side .side-foot{padding-top:10px;padding-bottom:10px}
+}
+
+/* Tables fit their card: text wraps, while codes, badges, dates and numbers stay on one line.
+   A table that still needs more room scrolls inside its card with even padding at both ends. */
+.page .t td{white-space:normal;overflow-wrap:normal}
+.page .t td .b,.page .t td .font-mono,.page .t td.r,.page .t td.num,.page .t td time{white-space:nowrap}
+.page .t td:has(> .b:only-child),.page .t td:has(> .font-mono:only-child){white-space:nowrap}
+.page .t th:first-child,.page .t td:first-child{padding-left:20px}
+.page .t th:last-child,.page .t td:last-child{padding-right:20px}
+/* Narrower screens: tighter cell padding, and columns marked .hide-md step aside. */
+@media (max-width:1360px){
+  .page .t th,.page .t td{padding-left:10px;padding-right:10px}
+  .page .t th:first-child,.page .t td:first-child{padding-left:16px}
+  .page .t th:last-child,.page .t td:last-child{padding-right:16px}
+  .page .t .hide-md{display:none}
+}
