@@ -22,8 +22,8 @@ export default {
           "yellow-light": "#FFE27A",
           charcoal: v("charcoal"),
           coal: v("coal"),
-          cream: "#F3E9D2",
-          "cream-light": "#FAF5EA",
+          cream: v("cream"),
+          "cream-light": v("cream-light"),
         },
       },
       fontFamily: {

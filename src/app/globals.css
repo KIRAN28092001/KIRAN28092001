@@ -10,6 +10,7 @@
     --tc-zinc-400: 161 161 170; --tc-zinc-500: 113 113 122; --tc-zinc-600: 82 82 91; --tc-zinc-700: 63 63 70;
     --tc-zinc-800: 39 39 42; --tc-zinc-900: 24 24 27; --tc-zinc-950: 9 9 11;
     --tc-yellow: 245 184 0; --tc-yellow-dark: 217 158 0; --tc-charcoal: 28 28 30; --tc-coal: 17 17 19;
+    --tc-cream: 243 233 210; --tc-cream-light: 250 245 234;
   }
   .dark {
     color-scheme: dark;
