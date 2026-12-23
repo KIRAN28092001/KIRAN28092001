@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { Eye, EyeOff, IdCard, Loader2, LogIn, Mail, LifeBuoy, AlertTriangle, Info } from "lucide-react";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/client";
-import { LogoMark } from "@/components/shell/Logo";
 import { CameraScanner } from "@/components/scanner/CameraScanner";
 
 const Schema = z.object({
@@ -81,74 +80,80 @@ export function LoginForm({ next, notice, supportEmail }: { next?: string; notic
   }
 
   return (
-    <div className="relative z-10 w-full max-w-[420px]">
-      <div className="rounded-3xl border border-white/70 bg-brand-cream-light/95 p-6 shadow-panel ring-1 ring-black/5 backdrop-blur-md sm:p-8">
-        <div className="mb-6 flex flex-col items-center text-center">
-          <div className="rounded-2xl bg-brand-charcoal p-2 shadow-lg">
-            <LogoMark className="h-12 w-12" />
-          </div>
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-brand-charcoal">Tool Connected</h1>
-          <p className="mt-1 text-sm font-semibold text-zinc-700">Construction Tool Inventory &amp; Tracking</p>
-          <div className="mt-3 h-1 w-16 rounded-full bg-brand-yellow" aria-hidden />
+    <section className="si-panel" aria-labelledby="si-title">
+      <div className="si-brand si-in">
+        <div className="si-logo" aria-hidden="true">TC</div>
+        <div>
+          <b>Tool Connected</b>
+          <span>Inventory and tracking</span>
+        </div>
+      </div>
+
+      <div className="si-body">
+        <div className="si-in">
+          <p className="si-eyebrow">Construction tool tracking</p>
+          <h1 id="si-title" className="si-title">Sign in</h1>
+          <p className="si-lead">Check tools out, approve requests and see who has what, on every project.</p>
         </div>
 
-        {notice && (
-          <div className="mb-4 flex items-start gap-2 rounded-xl border border-amber-400 bg-amber-50 p-3 text-sm font-medium text-amber-950" role="status">
-            <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> {notice}
-          </div>
-        )}
-        {errors.form && (
-          <div className="mb-4 flex items-start gap-2 rounded-xl border border-red-300 bg-red-50 p-3 text-sm font-semibold text-red-900" role="alert">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-            {errors.form === "NOT_CONFIRMED" ? (
-              <span>
-                Your e-mail isn&apos;t verified yet.{" "}
-                <Link className="underline" href={`/register?step=verify&email=${encodeURIComponent(email.trim().toLowerCase())}`}>Enter your verification code</Link>
-              </span>
-            ) : (
-              errors.form
-            )}
-          </div>
-        )}
+        <div className="si-in">
+          {notice && (
+            <div className="si-note" role="status">
+              <Info className="h-4 w-4" aria-hidden /> <span>{notice}</span>
+            </div>
+          )}
+          {errors.form && (
+            <div className="si-err" role="alert">
+              <AlertTriangle className="h-4 w-4" aria-hidden />
+              {errors.form === "NOT_CONFIRMED" ? (
+                <span>
+                  Your e-mail isn&apos;t verified yet.{" "}
+                  <Link href={`/register?step=verify&email=${encodeURIComponent(email.trim().toLowerCase())}`}>Enter your verification code</Link>
+                </span>
+              ) : (
+                <span>{errors.form}</span>
+              )}
+            </div>
+          )}
 
-        <div className="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-zinc-200/80 p-1" role="tablist" aria-label="Sign-in method">
-          {(["email", "badge"] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              role="tab"
-              aria-selected={mode === m}
-              onClick={() => {
-                setMode(m);
-                setErrors({});
-              }}
-              className={`flex min-h-[40px] items-center justify-center gap-2 rounded-lg text-sm font-bold transition ${mode === m ? "bg-white text-brand-charcoal shadow" : "text-zinc-700 hover:text-black"}`}
-            >
-              {m === "email" ? <Mail className="h-4 w-4" aria-hidden /> : <IdCard className="h-4 w-4" aria-hidden />}
-              {m === "email" ? "E-mail" : "Scan Employee ID"}
-            </button>
-          ))}
+          <div className="si-seg" role="tablist" aria-label="Sign-in method">
+            {(["email", "badge"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="tab"
+                aria-selected={mode === m}
+                onClick={() => {
+                  setMode(m);
+                  setErrors({});
+                }}
+              >
+                {m === "email" ? <Mail className="h-4 w-4" aria-hidden /> : <IdCard className="h-4 w-4" aria-hidden />}
+                {m === "email" ? "E-mail" : "Employee ID"}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <form onSubmit={onSubmit} noValidate className="space-y-4 [&_.input]:border-zinc-300 [&_.input]:bg-white [&_.input]:text-zinc-900 [&_.label]:text-zinc-800">
+        <form onSubmit={onSubmit} noValidate className="si-form si-in">
           {mode === "email" ? (
             <div>
-              <label htmlFor="email" className="label">E-mail</label>
-              <input id="email" type="email" autoComplete="username" inputMode="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-err" : undefined} placeholder="you@company.com" />
-              {errors.email && <p id="email-err" className="field-error !text-red-700">{errors.email}</p>}
+              <label htmlFor="email" className="si-label">E-mail</label>
+              <input id="email" type="email" autoComplete="username" inputMode="email" className="si-inp" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-err" : undefined} placeholder="you@company.com" />
+              {errors.email && <p id="email-err" className="si-fe">{errors.email}</p>}
             </div>
           ) : (
             <div>
-              <label htmlFor="badge" className="label">Employee ID</label>
+              <label htmlFor="badge" className="si-label">Employee ID</label>
               <div className="flex gap-2">
-                <input id="badge" className="input font-mono uppercase" autoComplete="off" value={badge} onChange={(e) => setBadge(e.target.value.toUpperCase())} placeholder="EMP-1001" aria-invalid={!!errors.badge} aria-describedby={errors.badge ? "badge-err" : "badge-help"} />
-                <button type="button" className="btn btn-dark shrink-0" onClick={() => setScanning((s) => !s)} aria-pressed={scanning}>
+                <input id="badge" className="si-inp mono" autoComplete="off" value={badge} onChange={(e) => setBadge(e.target.value.toUpperCase())} placeholder="EMP-1001" aria-invalid={!!errors.badge} aria-describedby={errors.badge ? "badge-err" : "badge-help"} />
+                <button type="button" className="si-btn" onClick={() => setScanning((s) => !s)} aria-pressed={scanning}>
                   <IdCard className="h-5 w-5" aria-hidden /> {scanning ? "Stop" : "Scan"}
                 </button>
               </div>
-              {errors.badge ? <p id="badge-err" className="field-error !text-red-700">{errors.badge}</p> : <p id="badge-help" className="help !text-zinc-600">Scan the barcode on your ID badge, or type it.</p>}
+              {errors.badge ? <p id="badge-err" className="si-fe">{errors.badge}</p> : <p id="badge-help" className="si-help">Scan the barcode on your ID badge, or type it.</p>}
               {scanning && (
-                <div className="mt-3">
+                <div className="si-scan">
                   <CameraScanner
                     active={scanning}
                     onDetected={(code) => {
@@ -163,44 +168,44 @@ export function LoginForm({ next, notice, supportEmail }: { next?: string; notic
           )}
 
           <div>
-            <label htmlFor="password" className="label">Password</label>
-            <div className="relative">
-              <input id="password" type={show ? "text" : "password"} autoComplete="current-password" className="input pr-14" value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={!!errors.password} aria-describedby={errors.password ? "password-err" : undefined} />
-              <button type="button" onClick={() => setShow((s) => !s)} className="absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-r-xl text-zinc-600 hover:text-black" aria-label={show ? "Hide password" : "Show password"} aria-pressed={show}>
+            <label htmlFor="password" className="si-label">Password</label>
+            <div className="si-pw">
+              <input id="password" type={show ? "text" : "password"} autoComplete="current-password" className="si-inp" value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={!!errors.password} aria-describedby={errors.password ? "password-err" : undefined} />
+              <button type="button" onClick={() => setShow((s) => !s)} className="si-eye" aria-label={show ? "Hide password" : "Show password"} aria-pressed={show}>
                 {show ? <EyeOff className="h-5 w-5" aria-hidden /> : <Eye className="h-5 w-5" aria-hidden />}
               </button>
             </div>
-            {errors.password && <p id="password-err" className="field-error !text-red-700">{errors.password}</p>}
+            {errors.password && <p id="password-err" className="si-fe">{errors.password}</p>}
           </div>
 
-          <div className="flex items-center justify-between gap-2">
-            <label className="flex min-h-[44px] cursor-pointer items-center gap-2 text-sm font-semibold text-zinc-800">
-              <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-5 w-5 rounded border-zinc-400 accent-brand-yellow" />
+          <div className="si-row">
+            <label className="si-check">
+              <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
               Remember me
             </label>
-            <Link href="/forgot-password" className="text-sm font-bold text-amber-800 underline-offset-2 hover:underline">
-              Forgot password?
-            </Link>
+            <Link href="/forgot-password" className="si-link">Forgot password?</Link>
           </div>
 
-          <button type="submit" className="btn btn-primary btn-lg w-full text-lg shadow-md" disabled={busy} aria-busy={busy}>
-            {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <LogIn className="h-5 w-5" aria-hidden />}
-            {busy ? "Signing in…" : "Sign In"}
+          <button type="submit" className="si-btn pri full" disabled={busy} aria-busy={busy}>
+            {busy ? <Loader2 className="si-spin h-5 w-5" aria-hidden /> : <LogIn className="h-5 w-5" aria-hidden />}
+            {busy ? "Signing in..." : "Sign in"}
           </button>
         </form>
 
-        <Link href="/register" className="btn btn-outline mt-4 w-full border-zinc-400 bg-white/70 text-zinc-900 hover:bg-white">
-          New here? Create an account
-        </Link>
+        <div className="si-in">
+          <div className="si-or">New to Tool Connected</div>
+          <Link href="/register" className="si-btn full">Create an account</Link>
+        </div>
+      </div>
 
-        <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-sm text-zinc-700">
+      <div className="si-foot si-in">
+        <span className="flex items-center gap-1.5">
           <LifeBuoy className="h-4 w-4" aria-hidden />
           Need help?{" "}
-          <a href={`mailto:${supportEmail}?subject=Tool%20Connected%20account%20support`} className="font-bold text-amber-800 underline-offset-2 hover:underline">
-            Contact your administrator
-          </a>
-        </p>
+          <a href={`mailto:${supportEmail}?subject=Tool%20Connected%20account%20support`}>Contact your administrator</a>
+        </span>
+        <span className="si-mono">Tool Connected</span>
       </div>
-    </div>
+    </section>
   );
 }

@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import "@fontsource-variable/fraunces/full.css";
+import "@fontsource-variable/schibsted-grotesk";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource/ibm-plex-mono/600.css";
+import "@/styles/mca/login.css";
 import { createClient } from "@/lib/supabase/server";
 import { LoginForm } from "./LoginForm";
+import { LoginFilm } from "./LoginFilm";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -34,12 +40,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
                 : null;
 
   return (
-    <main className="relative flex min-h-[100dvh] items-center justify-center overflow-hidden bg-brand-cream px-4 py-8">
-      {/* Full-bleed construction-tools background: covers on desktop, crops to center on phones */}
-      <Image src="/login-bg.jpg" alt="" fill priority sizes="100vw" className="object-cover object-[55%_50%] sm:object-center" />
-      {/* Soft vignette keeps edges visible while improving card contrast */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(243,233,210,0.55)_0%,rgba(243,233,210,0.15)_45%,transparent_70%)]" aria-hidden />
+    <main className="signin">
       <LoginForm next={params.next} notice={notice} supportEmail={supportEmail} />
+      <LoginFilm />
     </main>
   );
 }
