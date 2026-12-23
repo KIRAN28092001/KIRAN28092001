@@ -7,13 +7,20 @@ import { Pause, Play } from "lucide-react";
 export function LoginFilm() {
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
+  const [src, setSrc] = useState<string | null>(null);
+
+  // 4K (3840x2160) only where the screen can show it; 1080p everywhere else.
+  useEffect(() => {
+    const px = window.innerWidth * (window.devicePixelRatio || 1);
+    setSrc(px >= 2400 ? "/login-film-4k.mp4" : "/login-film.mp4");
+  }, []);
 
   useEffect(() => {
     const v = ref.current;
-    if (!v) return;
+    if (!v || !src) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     v.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
-  }, []);
+  }, [src]);
 
   const toggle = () => {
     const v = ref.current;
@@ -24,7 +31,7 @@ export function LoginFilm() {
 
   return (
     <section className="si-film" aria-label="Tool Connected film">
-      <video ref={ref} src="/login-film.mp4" poster="/login-film-poster.jpg" muted loop playsInline preload="auto" aria-hidden="true" />
+      <video ref={ref} src={src ?? undefined} poster="/login-film-poster.jpg" muted loop playsInline preload="auto" aria-hidden="true" />
       <div className="si-cap">
         <div className="si-eyebrow">Out of the box, onto the job</div>
         <p>Every tool that leaves the box has a name next to it.</p>
