@@ -11,6 +11,11 @@ export interface Report {
 }
 
 export function ReportTable({ report }: { report: Report }) {
+  // A column is numeric when every filled cell is a number or a percentage; those align right.
+  const numCol = report.columns.map((_, j) => {
+    const vals = report.rows.map((r) => r[j]).filter((v) => v !== null && v !== "");
+    return vals.length > 0 && vals.every((v) => typeof v === "number" || /^-?[\d.,]+%?$/.test(String(v)));
+  });
   const fname = report.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + new Date().toISOString().slice(0, 10);
 
   function csv() {
@@ -64,10 +69,10 @@ export function ReportTable({ report }: { report: Report }) {
       )}
       <div className="overflow-x-auto">
         <table className="t">
-          <thead><tr>{report.columns.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
+          <thead><tr>{report.columns.map((c, j) => <th key={c} scope="col" className={numCol[j] ? "r" : undefined}>{c}</th>)}</tr></thead>
           <tbody>
             {report.rows.map((r, i) => (
-              <tr key={i}>{r.map((c, j) => <td key={j} className={typeof c === "number" ? "tabular-nums" : undefined}>{c ?? "-"}</td>)}</tr>
+              <tr key={i}>{r.map((c, j) => <td key={j} className={numCol[j] ? "r tabular-nums" : undefined}>{c ?? "-"}</td>)}</tr>
             ))}
           </tbody>
         </table>

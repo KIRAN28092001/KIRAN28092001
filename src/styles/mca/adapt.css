@@ -139,8 +139,15 @@ dialog.modal .mb{overflow:auto;flex:1}
 .page .t th:last-child,.page .t td:last-child{padding-right:20px}
 /* Narrower screens: tighter cell padding, and columns marked .hide-md step aside. */
 @media (max-width:1360px){
-  .page .t th,.page .t td{padding-left:10px;padding-right:10px}
+  .page .t th,.page .t td{padding-left:8px;padding-right:8px}
   .page .t th:first-child,.page .t td:first-child{padding-left:16px}
   .page .t th:last-child,.page .t td:last-child{padding-right:16px}
   .page .t .hide-md{display:none}
 }
+
+/* Tab rows wrap onto a second line instead of clipping a tab mid-word. */
+@media (min-width:761px){ .page .tabs{flex-wrap:wrap;overflow-x:visible} }
+/* Column headings may wrap at spaces, so wide tables like the reports fit their card. */
+.page .t th{white-space:normal;vertical-align:bottom;line-height:1.35}
+.page .t td.r{text-align:right}
+@media (max-width:1360px){ .page .t th{font-size:10.5px;letter-spacing:.03em} }
