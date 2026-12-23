@@ -95,7 +95,7 @@
 .si-foot .si-mono{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase}
 
 /* ---------- right: the film, fading into the same floor ---------- */
-.si-film{position:relative;overflow:hidden}
+.si-film{position:sticky;top:0;height:100dvh;overflow:hidden}
 .si-film video{position:absolute;left:0;top:46%;width:100%;height:auto;aspect-ratio:16/9;transform:translateY(-50%);object-fit:cover;
   -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 86%,transparent 100%),linear-gradient(to right,transparent 0,#000 12%,#000 92%,transparent 100%);
   -webkit-mask-composite:source-in;
@@ -123,7 +123,7 @@
 /* ---------- smaller screens: the film becomes a band above the form ---------- */
 @media (max-width:900px){
   .signin{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
-  .si-film{order:-1;height:auto;aspect-ratio:16/11}
+  .si-film{order:-1;position:relative;height:auto;aspect-ratio:16/11}
   .si-film video{top:44%}
   .si-cap{left:20px;right:72px;bottom:16px}
   .si-cap p{font-size:19px}
@@ -139,3 +139,29 @@
   .si-in,.si-film{animation:none}
   .si-spin{animation-duration:1.6s}
 }
+
+/* ---------- account pages (register, forgot and reset password, accept invite) ----------
+   They use the shared form classes; inside the frame those take the sign-in look. */
+.si-brand{text-decoration:none;color:inherit;width:max-content}
+.si-legacy .label{display:block;font-size:12.5px;font-weight:550;margin:0 0 6px;color:var(--ink)}
+.si-legacy .input{display:block;width:100%;min-height:44px;padding:9px 13px;border-radius:10px;border:1px solid var(--line-2);background:rgba(255,253,248,.86);color:var(--ink);
+  font:inherit;font-size:15px;outline:0;transition:border-color var(--d-focus) var(--e-ui),box-shadow var(--d-focus) var(--e-ui),background var(--d-focus) var(--e-ui)}
+.si-legacy .input::placeholder{color:#7a6c5b}
+.si-legacy .input:hover{border-color:rgba(70,52,30,.45)}
+.si-legacy .input:focus{border-color:#1a1b1e;background:#fffdf8;box-shadow:0 0 0 4px rgba(255,204,0,.45)}
+.si-legacy .input[aria-invalid=true]{border-color:rgba(159,26,16,.7)}
+.si-legacy .input:disabled{opacity:.65}
+.si-legacy .help{margin:6px 0 0;font-size:12px;color:var(--ink-3)}
+.si-legacy .field-error{margin:6px 0 0;font-size:12.5px;font-weight:550;color:var(--red)}
+.si-legacy .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line-2);
+  background:rgba(255,252,245,.45);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap;
+  transition:background var(--d-hover) var(--e-ui),border-color var(--d-hover) var(--e-ui),transform 120ms var(--e-ui)}
+.si-legacy .btn:hover{background:rgba(255,252,245,.75);border-color:rgba(70,52,30,.45)}
+.si-legacy .btn:active:not(:disabled){transform:translateY(1px)}
+.si-legacy .btn:disabled{opacity:.6;cursor:not-allowed}
+.si-legacy .btn-lg{min-height:44px;font-size:15px}
+.si-legacy .btn-primary{background:var(--hivis);border-color:rgba(17,18,20,.18);color:#18191b;box-shadow:0 1px 2px rgba(60,40,0,.25),0 12px 26px -12px rgba(120,85,0,.6)}
+.si-legacy .btn-primary:hover{background:var(--hivis-hover);border-color:rgba(17,18,20,.18)}
+.si-legacy .btn-dark{background:#1a1b1e;border-color:#1a1b1e;color:#fff}
+.si-legacy .btn-dark:hover{background:#000}
+.si-legacy .card{border-radius:12px;border:1px solid var(--line-2);background:rgba(255,252,245,.6)}

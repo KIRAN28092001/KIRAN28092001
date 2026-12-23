@@ -1,20 +1,39 @@
-import Image from "next/image";
-import { LogoMark } from "@/components/shell/Logo";
+import Link from "next/link";
+import "@fontsource-variable/fraunces/full.css";
+import "@fontsource-variable/schibsted-grotesk";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
+import "@fontsource/ibm-plex-mono/600.css";
+import "@/styles/mca/login.css";
+import { LoginFilm } from "@/app/login/LoginFilm";
 
+/** Shared frame for the account pages (register, forgot and reset password, accept invite):
+ *  the same workshop floor and film as the sign-in page. */
 export function AuthFrame({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
   return (
-    <main className="relative flex min-h-[100dvh] items-center justify-center overflow-hidden bg-brand-cream px-4 py-8">
-      <Image src="/login-bg.jpg" alt="" fill priority sizes="100vw" className="object-cover object-[55%_50%] sm:object-center" />
-      <div className="relative z-10 w-full max-w-[420px] rounded-3xl border border-white/70 bg-brand-cream-light/95 p-6 text-zinc-900 shadow-panel backdrop-blur-md sm:p-8 [&_.input]:border-zinc-300 [&_.input]:bg-white [&_.input]:text-zinc-900 [&_.label]:text-zinc-800">
-        <div className="mb-6 flex flex-col items-center text-center">
-          <div className="rounded-2xl bg-brand-charcoal p-2 shadow-lg">
-            <LogoMark className="h-10 w-10" />
+    <main className="signin">
+      <section className="si-panel" aria-labelledby="si-title">
+        <Link href="/login" className="si-brand si-in" aria-label="Tool Connected, back to sign in">
+          <div className="si-logo" aria-hidden="true">TC</div>
+          <div>
+            <b>Tool Connected</b>
+            <span>Inventory and tracking</span>
           </div>
-          <h1 className="mt-3 text-2xl font-extrabold tracking-tight">{title}</h1>
-          <p className="mt-1 text-sm font-medium text-zinc-700">{subtitle}</p>
+        </Link>
+        <div className="si-body">
+          <div className="si-in">
+            <p className="si-eyebrow">Construction tool tracking</p>
+            <h1 id="si-title" className="si-title">{title}</h1>
+            <p className="si-lead">{subtitle}</p>
+          </div>
+          <div className="si-in si-legacy">{children}</div>
         </div>
-        {children}
-      </div>
+        <div className="si-foot si-in">
+          <span>Need help? Contact your administrator.</span>
+          <span className="si-mono">Tool Connected</span>
+        </div>
+      </section>
+      <LoginFilm />
     </main>
   );
 }

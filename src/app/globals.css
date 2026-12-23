@@ -36,46 +36,46 @@
 }
 
 @layer components {
-  .card:not(.app *) {
+  .card:not(.app *, .signin *) {
     @apply rounded-2xl border border-zinc-200 bg-white shadow-card dark:border-zinc-800 dark:bg-zinc-900;
   }
-  .card-pad:not(.app *) {
+  .card-pad:not(.app *, .signin *) {
     @apply p-4 sm:p-5;
   }
-  .btn:not(.app *) {
+  .btn:not(.app *, .signin *) {
     @apply inline-flex min-h-[44px] select-none items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
   }
-  .btn-lg:not(.app *) {
+  .btn-lg:not(.app *, .signin *) {
     @apply min-h-[56px] px-6 text-base;
   }
-  .btn-sm:not(.app *) {
+  .btn-sm:not(.app *, .signin *) {
     @apply min-h-[36px] px-3 text-xs;
   }
-  .btn-primary:not(.app *) {
+  .btn-primary:not(.app *, .signin *) {
     @apply bg-brand-yellow text-brand-charcoal hover:bg-brand-yellow-dark;
   }
-  .btn-dark:not(.app *) {
+  .btn-dark:not(.app *, .signin *) {
     @apply bg-brand-charcoal text-white hover:bg-black dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white;
   }
-  .btn-outline:not(.app *) {
+  .btn-outline:not(.app *, .signin *) {
     @apply border-2 border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800;
   }
-  .btn-danger:not(.app *) {
+  .btn-danger:not(.app *, .signin *) {
     @apply bg-red-700 text-white hover:bg-red-800;
   }
-  .btn-ghost:not(.app *) {
+  .btn-ghost:not(.app *, .signin *) {
     @apply text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800;
   }
-  .input:not(.app *) {
+  .input:not(.app *, .signin *) {
     @apply block min-h-[44px] w-full rounded-xl border-2 border-zinc-300 bg-white px-3 py-2 text-base text-zinc-900 placeholder:text-zinc-500 focus:border-brand-yellow-dark focus:outline-none focus:ring-4 focus:ring-brand-yellow/40 disabled:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500;
   }
-  .label:not(.app *) {
+  .label:not(.app *, .signin *) {
     @apply mb-1.5 block text-sm font-semibold text-zinc-800 dark:text-zinc-200;
   }
-  .help:not(.app *) {
+  .help:not(.app *, .signin *) {
     @apply mt-1 text-xs text-zinc-600 dark:text-zinc-400;
   }
-  .field-error:not(.app *) {
+  .field-error:not(.app *, .signin *) {
     @apply mt-1 text-sm font-medium text-red-700 dark:text-red-400;
   }
   .table:not(.app *) {

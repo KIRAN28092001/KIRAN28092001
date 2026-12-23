@@ -23,13 +23,11 @@ const barlow = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700",
 
 // Apply the saved theme before paint to avoid a flash. Dark mode belongs to the sign-in and
 // account pages only; the app itself always uses the warm workshop theme.
-const themeScript = `try{var a=/^\\/(login|register|accept-invite|forgot-password|reset-password)(\\/|$)/.test(location.pathname);var t=localStorage.getItem('tc-theme');if(a&&(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches)))document.documentElement.classList.add('dark')}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning className={barlow.variable}>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body id="tc">
         <ToastProvider>{children}</ToastProvider>
