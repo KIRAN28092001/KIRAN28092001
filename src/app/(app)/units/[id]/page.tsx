@@ -50,8 +50,8 @@ export default async function UnitPage({ params }: { params: Promise<{ id: strin
         actions={
           mine && u.status === "checked_out" ? (
             <>
-              <Link href={`/scanner?mode=return&code=${encodeURIComponent(u.unit_code)}`} className="btn btn-primary"><RotateCcw className="h-5 w-5" aria-hidden /> Return</Link>
-              <Link href={`/transfers/new?code=${encodeURIComponent(u.unit_code)}`} className="btn btn-outline"><ArrowLeftRight className="h-5 w-5" aria-hidden /> Transfer</Link>
+              <Link href={`/scanner?mode=return&code=${encodeURIComponent(u.unit_code)}`} className="btn pri"><RotateCcw className="h-5 w-5" aria-hidden /> Return</Link>
+              <Link href={`/transfers/new?code=${encodeURIComponent(u.unit_code)}`} className="btn"><ArrowLeftRight className="h-5 w-5" aria-hidden /> Transfer</Link>
             </>
           ) : undefined
         }
@@ -59,7 +59,7 @@ export default async function UnitPage({ params }: { params: Promise<{ id: strin
 
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="space-y-5">
-          <div className="card card-pad space-y-4">
+          <div className="card card-b space-y-4">
             <div className="flex items-center gap-3">
               <ToolImage src={u.parent?.image_url} alt="" className="h-20 w-20 shrink-0" />
               <div className="flex flex-wrap gap-2">
@@ -86,7 +86,7 @@ export default async function UnitPage({ params }: { params: Promise<{ id: strin
               <dt className="text-zinc-500">Next service</dt><dd className={isOverdue(u.next_maintenance_due) ? "font-bold text-red-700 dark:text-red-400" : ""}>{fmtDate(u.next_maintenance_due)}</dd>
             </dl>
             {u.notes && <p className="rounded-lg bg-zinc-100 p-2 text-sm dark:bg-zinc-800">{u.notes}</p>}
-            {manage && u.status === "available" && <AssignToolButton unit={{ code: u.unit_code, name: u.parent?.name, projectId: u.current_project_id }} label="Assign to person" className="btn btn-primary w-full" />}
+            {manage && u.status === "available" && <AssignToolButton unit={{ code: u.unit_code, name: u.parent?.name, projectId: u.current_project_id }} label="Assign to person" className="btn pri w-full" />}
             {manage && <UnitActions unit={u} openMaintenance={openMaint} isStaff={isStaff(profile.role)} org={String(org?.value ?? "")} />}
           </div>
 
@@ -143,7 +143,7 @@ export default async function UnitPage({ params }: { params: Promise<{ id: strin
           )}
 
           {(returns ?? []).length > 0 && (
-            <Section title="Returns & condition reports">
+            <Section title="Returns and condition reports">
               <ul className="space-y-3">
                 {((returns ?? []) as Row[]).map((r) => (
                   <li key={r.id} className="rounded-xl border border-zinc-200 p-3 text-sm dark:border-zinc-800">

@@ -126,17 +126,17 @@ export function ParentToolForm({ categories, projects, tool, prefill }: { catego
   const input = (k: string, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}, required = false) => (
     <div>
       <label htmlFor={`pt-${k}`} className="label">{label} {required && <span className="text-red-700" aria-hidden>*</span>}</label>
-      <input id={`pt-${k}`} className="input" value={f[k]} onChange={set(k)} aria-invalid={!!errors[k]} aria-describedby={errors[k] ? `pt-${k}-err` : undefined} {...props} />
+      <input id={`pt-${k}`} className="inp" value={f[k]} onChange={set(k)} aria-invalid={!!errors[k]} aria-describedby={errors[k] ? `pt-${k}-err` : undefined} {...props} />
       {errors[k] && <p id={`pt-${k}-err`} className="field-error">{errors[k]}</p>}
     </div>
   );
 
   return (
     <form onSubmit={submit} noValidate className="space-y-5">
-      <div className="card card-pad grid gap-4 sm:grid-cols-[160px_1fr]">
+      <div className="card card-b grid gap-4 sm:grid-cols-[160px_1fr]">
         <div className="space-y-2">
           <ToolImage src={f.image_url || categories.find((c) => c.id === f.category_id)?.image_url} alt="Tool photo preview" className="aspect-square w-full" />
-          <label className="btn btn-outline btn-sm w-full cursor-pointer focus-within:ring-4 focus-within:ring-brand-yellow">
+          <label className="btn sm w-full cursor-pointer focus-within:ring-4 focus-within:ring-brand-yellow">
             {uploading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <ImagePlus className="h-4 w-4" aria-hidden />}
             {uploading ? "Uploading…" : "Upload photo"}
             <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" className="sr-only" onChange={(e) => upload(e.target.files?.[0])} />
@@ -147,7 +147,7 @@ export function ParentToolForm({ categories, projects, tool, prefill }: { catego
           {input("brand", "Brand", { placeholder: "Milwaukee" }, true)}
           <div>
             <label htmlFor="pt-category_id" className="label">Category / type <span className="text-red-700">*</span></label>
-            <select id="pt-category_id" className="input" value={f.category_id} onChange={set("category_id")} aria-invalid={!!errors.category_id}>
+            <select id="pt-category_id" className="sel" value={f.category_id} onChange={set("category_id")} aria-invalid={!!errors.category_id}>
               <option value="">Select…</option>
               {categories.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.code})</option>)}
             </select>
@@ -155,7 +155,7 @@ export function ParentToolForm({ categories, projects, tool, prefill }: { catego
           </div>
           {input("model_number", "Model number")}
           {tool ? (
-            <div><span className="label">Parent code</span><div className="input flex items-center bg-zinc-100 font-mono font-bold dark:bg-zinc-800">{tool.parent_code}</div><p className="help">Codes never change once issued.</p></div>
+            <div><span className="label">Parent code</span><div className="inp flex items-center bg-zinc-100 font-mono font-bold dark:bg-zinc-800">{tool.parent_code}</div><p className="help">Codes never change once issued.</p></div>
           ) : (
             <div>
               {input("quantity", "Quantity (units)", { type: "number", min: 1, max: 500, inputMode: "numeric" }, true)}
@@ -168,7 +168,7 @@ export function ParentToolForm({ categories, projects, tool, prefill }: { catego
         </div>
       </div>
 
-      <div className="card card-pad grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="card card-b grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {input("purchase_date", "Purchase date", { type: "date" })}
         {input("purchase_value", "Purchase value (USD, per unit)", { type: "number", min: 0, step: "0.01", inputMode: "decimal" })}
         {input("supplier", "Supplier")}
@@ -176,17 +176,17 @@ export function ParentToolForm({ categories, projects, tool, prefill }: { catego
         {input("maintenance_interval_days", "Maintenance interval (days)", { type: "number", min: 1, inputMode: "numeric" })}
         <div>
           <label htmlFor="pt-home" className="label">Project location</label>
-          <select id="pt-home" className="input" value={f.home_project_id} onChange={set("home_project_id")}>
+          <select id="pt-home" className="sel" value={f.home_project_id} onChange={set("home_project_id")}>
             <option value="">Central tool crib</option>
             {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
         </div>
-        <div className="sm:col-span-2 lg:col-span-3"><label htmlFor="pt-desc" className="label">Description</label><textarea id="pt-desc" className="input min-h-[72px]" value={f.description} onChange={set("description")} /></div>
-        <div className="sm:col-span-2 lg:col-span-3"><label htmlFor="pt-notes" className="label">Notes</label><textarea id="pt-notes" className="input min-h-[72px]" value={f.notes} onChange={set("notes")} /></div>
+        <div className="sm:col-span-2 lg:col-span-3"><label htmlFor="pt-desc" className="label">Description</label><textarea id="pt-desc" className="inp min-h-[72px]" value={f.description} onChange={set("description")} /></div>
+        <div className="sm:col-span-2 lg:col-span-3"><label htmlFor="pt-notes" className="label">Notes</label><textarea id="pt-notes" className="inp min-h-[72px]" value={f.notes} onChange={set("notes")} /></div>
       </div>
 
       {!tool && qty > 0 && (
-        <section className="card card-pad" aria-labelledby="serials-h">
+        <section className="card card-b" aria-labelledby="serials-h">
           <h2 id="serials-h" className="text-base font-extrabold">Serial numbers &amp; warranty</h2>
           <p className="mb-3 text-sm text-zinc-600 dark:text-zinc-400">Optional. Record the manufacturer serial for each of the {qty} unit{qty > 1 ? "s" : ""}. Type it or scan the barcode on the tool&apos;s nameplate.</p>
           <UnitSerialRows rows={serials} onChange={setSerials} defaultPurchase={f.purchase_date} errors={serialErrors} codePrefix={catCode ? `${brandPrefix}-${catCode}-###` : undefined} />
@@ -194,8 +194,8 @@ export function ParentToolForm({ categories, projects, tool, prefill }: { catego
       )}
 
       <div className="flex justify-end gap-2">
-        <button type="button" className="btn btn-outline" onClick={() => router.back()}>Cancel</button>
-        <button type="submit" className="btn btn-primary btn-lg" disabled={busy || uploading}>{busy ? "Saving…" : tool ? "Save changes" : "Create tool & generate barcodes"}</button>
+        <button type="button" className="btn" onClick={() => router.back()}>Cancel</button>
+        <button type="submit" className="btn pri lg" disabled={busy || uploading}>{busy ? "Saving…" : tool ? "Save changes" : "Create tool & generate barcodes"}</button>
       </div>
     </form>
   );

@@ -21,14 +21,14 @@ export default async function InventoryPage() {
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Inventory Management"
+        title="Inventory management"
         subtitle={`${list.length} tool types · ${list.reduce((s, i) => s + i.total_units, 0)} tracked units · ${value.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 })} asset value`}
         actions={
           <>
-            <Link href="/inventory/new" className="btn btn-primary"><Plus className="h-5 w-5" aria-hidden /> Add tool</Link>
-            <Link href="/inventory/import" className="btn btn-outline"><FileSpreadsheet className="h-5 w-5" aria-hidden /> Import from Excel</Link>
-            <Link href="/labels" className="btn btn-outline"><Tag className="h-5 w-5" aria-hidden /> Print labels</Link>
-            <Link href="/scanner?mode=return" className="btn btn-outline"><ScanLine className="h-5 w-5" aria-hidden /> Check-in</Link>
+            <Link href="/inventory/new" className="btn pri"><Plus className="h-5 w-5" aria-hidden /> Add tool</Link>
+            <Link href="/inventory/import" className="btn"><FileSpreadsheet className="h-5 w-5" aria-hidden /> Import from Excel</Link>
+            <Link href="/labels" className="btn"><Tag className="h-5 w-5" aria-hidden /> Print labels</Link>
+            <Link href="/scanner?mode=return" className="btn"><ScanLine className="h-5 w-5" aria-hidden /> Check-in</Link>
           </>
         }
       />

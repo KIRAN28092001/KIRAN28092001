@@ -97,7 +97,7 @@ export function TransferForm({ me, units, targets, initialCode, userId }: { me: 
 
   return (
     <form
-      className="card card-pad space-y-5"
+      className="card card-b space-y-5"
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
@@ -112,7 +112,7 @@ export function TransferForm({ me, units, targets, initialCode, userId }: { me: 
               <div className="font-mono text-lg font-bold">{unit.unit_code}</div>
               <div className="text-sm">{unit.parent?.name} · held by {unit.current_holder_id === me.id ? "you" : unit.holder?.full_name}</div>
             </div>
-            <button type="button" className="btn btn-outline btn-sm" onClick={() => setCode("")}>Change</button>
+            <button type="button" className="btn sm" onClick={() => setCode("")}>Change</button>
           </div>
         ) : (
           <>
@@ -120,7 +120,7 @@ export function TransferForm({ me, units, targets, initialCode, userId }: { me: 
             {units.length > 0 && (
               <div>
                 <label htmlFor="tf-unit" className="sr-only">Or pick from your tools</label>
-                <select id="tf-unit" className="input" value="" onChange={(e) => pickUnit(e.target.value)}>
+                <select id="tf-unit" className="sel" value="" onChange={(e) => pickUnit(e.target.value)}>
                   <option value="">…or pick from {units.length} checked-out tool{units.length > 1 ? "s" : ""}</option>
                   {units.map((u) => <option key={u.id} value={u.unit_code}>{u.unit_code} · {u.parent?.name}{u.current_holder_id !== me.id ? ` (${u.holder?.full_name ?? "crew"})` : ""}</option>)}
                 </select>
@@ -133,7 +133,7 @@ export function TransferForm({ me, units, targets, initialCode, userId }: { me: 
 
       <div>
         <span className="label">Current holder</span>
-        <div className="input flex items-center bg-zinc-100 dark:bg-zinc-800">
+        <div className="inp flex items-center bg-zinc-100 dark:bg-zinc-800">
           {unit ? (unit.current_holder_id === me.id ? `${me.name} (you)` : unit.holder?.full_name) : me.name}
           {currentProject && <span className="ml-1 text-zinc-500">· {projectName(currentProject)}</span>}
         </div>
@@ -158,7 +158,7 @@ export function TransferForm({ me, units, targets, initialCode, userId }: { me: 
         {mode === "other" && (
           <div className="mt-3">
             <label htmlFor="tf-project" className="label">Project it is going to</label>
-            <select id="tf-project" className="input" value={otherProject} onChange={(e) => { setOtherProject(e.target.value); setToUser(""); }} aria-invalid={!!errors.project}>
+            <select id="tf-project" className="sel" value={otherProject} onChange={(e) => { setOtherProject(e.target.value); setToUser(""); }} aria-invalid={!!errors.project}>
               <option value="">Select project…</option>
               {otherProjects.map((p) => <option key={p.id} value={p.id}>{p.name}{p.code ? ` (${p.code})` : ""}</option>)}
             </select>
@@ -169,7 +169,7 @@ export function TransferForm({ me, units, targets, initialCode, userId }: { me: 
 
       <div>
         <label htmlFor="tf-to" className="label">3. Receiving crew member <span className="text-red-700">*</span></label>
-        <select id="tf-to" className="input" value={toUser} onChange={(e) => setToUser(e.target.value)} aria-invalid={!!errors.to} disabled={!projectId}>
+        <select id="tf-to" className="sel" value={toUser} onChange={(e) => setToUser(e.target.value)} aria-invalid={!!errors.to} disabled={!projectId}>
           <option value="">{projectId ? `Select a crew member on ${projectName(projectId)}…` : "Choose the project first"}</option>
           {receivers.map((r) => <option key={r.id} value={r.id}>{r.full_name}{r.job_title ? ` · ${r.job_title}` : ""}{r.member_role === "lead" ? " (Lead)" : ""}</option>)}
         </select>
@@ -179,7 +179,7 @@ export function TransferForm({ me, units, targets, initialCode, userId }: { me: 
 
       <div>
         <label htmlFor="tf-reason" className="label">4. Transfer reason <span className="text-red-700">*</span></label>
-        <input id="tf-reason" className="input" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Shift change, task handoff" aria-invalid={!!errors.reason} />
+        <input id="tf-reason" className="inp" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Shift change, task handoff" aria-invalid={!!errors.reason} />
         {errors.reason && <p className="field-error">{errors.reason}</p>}
       </div>
 
@@ -197,11 +197,11 @@ export function TransferForm({ me, units, targets, initialCode, userId }: { me: 
 
       <div>
         <label htmlFor="tf-notes" className="label">Notes</label>
-        <textarea id="tf-notes" className="input min-h-[72px]" value={notes} onChange={(e) => setNotes(e.target.value)} />
+        <textarea id="tf-notes" className="inp min-h-[72px]" value={notes} onChange={(e) => setNotes(e.target.value)} />
       </div>
       <PhotoUpload userId={userId} value={photos} onChange={setPhotos} />
 
-      <button type="submit" className="btn btn-primary btn-lg w-full">Review transfer</button>
+      <button type="submit" className="btn pri lg w-full">Review transfer</button>
 
       <ConfirmDialog open={confirm} onClose={() => setConfirm(false)} onConfirm={submit} busy={busy} title="Send this transfer?" confirmLabel="Send transfer">
         <p><span className="font-mono font-bold">{code}</span> goes to <strong>{receiverName}</strong> on {projectName(projectId)}{mode === "other" && currentProject ? <> (moving from {projectName(currentProject)})</> : null}. The tool shows as <em>In Transfer</em> until they scan or confirm receipt. You remain responsible until then.</p>

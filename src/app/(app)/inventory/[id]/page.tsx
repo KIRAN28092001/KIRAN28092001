@@ -34,13 +34,13 @@ export default async function InventoryDetailPage({ params, searchParams }: { pa
         back={{ href: "/inventory", label: "Inventory" }}
         title={t.name}
         subtitle={<><span className="font-mono font-bold">{t.parent_code}</span> · {t.brand} · {(units ?? []).length} units{t.is_archived ? " · ARCHIVED" : ""}</>}
-        actions={<><Link href={`/labels?parent=${t.id}`} className="btn btn-primary"><Tag className="h-5 w-5" aria-hidden /> Print labels</Link><Link href={`/catalog/${t.id}`} className="btn btn-outline">Custody view</Link></>}
+        actions={<><Link href={`/labels?parent=${t.id}`} className="btn pri"><Tag className="h-5 w-5" aria-hidden /> Print labels</Link><Link href={`/catalog/${t.id}`} className="btn">Custody view</Link></>}
       />
       {created && <div className="rounded-xl border-2 border-emerald-500 bg-emerald-50 p-3 font-semibold text-emerald-950 dark:bg-emerald-950/40 dark:text-emerald-100" role="status">Tool created. Every unit below has its own Code 128 barcode. Print labels and stick them on before issuing.</div>}
 
       <Section title={`Individual units (${(units ?? []).length})`} action={<InventoryAdmin toolId={t.id} archived={t.is_archived} isAdmin={profile.role === "admin"} parentCode={t.parent_code} purchaseDate={t.purchase_date} nextUnit={Math.max(0, ...((units ?? []) as Row[]).map((u) => u.unit_number)) + 1} />}>
         <div className="-mx-4 overflow-x-auto sm:-mx-5">
-          <table className="table">
+          <table className="t">
             <thead><tr><th scope="col">Barcode</th><th scope="col">Unit</th><th scope="col">Serial no.</th><th scope="col">Warranty</th><th scope="col">Status</th><th scope="col">Condition</th><th scope="col">Holder / location</th><th scope="col">Next service</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>
               {((units ?? []) as Row[]).map((u) => (

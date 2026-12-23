@@ -7,12 +7,12 @@ import { fmtDate, isOverdue, timeAgo } from "@/lib/utils";
 import type { Row } from "@/lib/queries";
 
 export function RequestList({ rows, showRequester = true, empty = "No requests." }: { rows: Row[]; showRequester?: boolean; empty?: string }) {
-  if (!rows.length) return <p className="py-6 text-center text-sm text-zinc-500">{empty}</p>;
+  if (!rows.length) return <div className="empty">{empty}</div>;
   return (
     <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
       {rows.map((r) => (
         <li key={r.id}>
-          <Link href={`/requests/${r.id}`} className="flex items-center gap-3 rounded-xl px-1 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
+          <Link href={`/requests/${r.id}`} className="hero-src flex items-center gap-3 rounded-xl px-1 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
             <ToolImage src={r.parent?.image_url} alt="" className="h-12 w-12 shrink-0" />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
@@ -34,14 +34,14 @@ export function RequestList({ rows, showRequester = true, empty = "No requests."
 }
 
 export function CheckoutList({ rows, showHolder = true, empty = "Nothing checked out." }: { rows: Row[]; showHolder?: boolean; empty?: string }) {
-  if (!rows.length) return <p className="py-6 text-center text-sm text-zinc-500">{empty}</p>;
+  if (!rows.length) return <div className="empty">{empty}</div>;
   return (
     <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
       {rows.map((c) => {
         const overdue = c.status === "active" && isOverdue(c.expected_return_date);
         return (
           <li key={c.id}>
-            <Link href={`/units/${c.unit?.id}`} className="flex items-center gap-3 rounded-xl px-1 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
+            <Link href={`/units/${c.unit?.id}`} className="hero-src flex items-center gap-3 rounded-xl px-1 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
               <ToolImage src={c.unit?.parent?.image_url} alt="" className="h-12 w-12 shrink-0" />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
@@ -68,12 +68,12 @@ export function CheckoutList({ rows, showHolder = true, empty = "Nothing checked
 }
 
 export function TransferList({ rows, empty = "No transfers." }: { rows: Row[]; empty?: string }) {
-  if (!rows.length) return <p className="py-6 text-center text-sm text-zinc-500">{empty}</p>;
+  if (!rows.length) return <div className="empty">{empty}</div>;
   return (
     <ul className="divide-y divide-zinc-100 dark:divide-zinc-800">
       {rows.map((t) => (
         <li key={t.id}>
-          <Link href={`/transfers/${t.id}`} className="flex items-center gap-3 rounded-xl px-1 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
+          <Link href={`/transfers/${t.id}`} className="hero-src flex items-center gap-3 rounded-xl px-1 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
             <ToolImage src={t.unit?.parent?.image_url} alt="" className="h-12 w-12 shrink-0" />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
@@ -94,13 +94,14 @@ export function TransferList({ rows, empty = "No transfers." }: { rows: Row[]; e
 }
 
 export function Section({ title, action, children, className = "" }: { title: string; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
+  const id = `sec-${title.replace(/\W+/g, "-")}`;
   return (
-    <section className={`card card-pad ${className}`} aria-labelledby={`sec-${title.replace(/\W+/g, "-")}`}>
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <h2 id={`sec-${title.replace(/\W+/g, "-")}`} className="text-base font-extrabold">{title}</h2>
-        {action}
+    <section className={`card ${className}`} aria-labelledby={id}>
+      <div className="card-h">
+        <h2 id={id}>{title}</h2>
+        {action && <div className="acts">{action}</div>}
       </div>
-      {children}
+      <div className="card-b">{children}</div>
     </section>
   );
 }

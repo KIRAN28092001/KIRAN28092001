@@ -1,0 +1,119 @@
+/* Tool Connected on the MCA "warm workshop" system.
+   Loaded after styles.css and theme.css. It only maps this app's existing markup onto those
+   classes and tokens; it adds no new look of its own. */
+
+/* The palette that page markup reads through Tailwind (see tailwind.config.ts), set to the
+   workshop tokens: zinc becomes the warm stone scale, the old yellow becomes signal amber. */
+.app{
+  --tc-zinc-50:250 244 234;  /* --row-hover */
+  --tc-zinc-100:242 235 224; /* badge gray */
+  --tc-zinc-200:228 218 203; /* --border */
+  --tc-zinc-300:211 198 178; /* --border-strong */
+  --tc-zinc-400:163 149 132; /* --ink-text-3 */
+  --tc-zinc-500:103 93 84;   /* --text-3 */
+  --tc-zinc-600:87 81 74;    /* --text-2 */
+  --tc-zinc-700:79 71 64;
+  --tc-zinc-800:48 42 37;
+  --tc-zinc-900:28 25 23;    /* --text */
+  --tc-zinc-950:15 13 11;    /* --ink-950 */
+  --tc-yellow:227 160 79;    /* --signal */
+  --tc-yellow-dark:217 155 82; /* --brass */
+  --tc-charcoal:26 23 20;    /* --ink-900 */
+  --tc-coal:15 13 11;        /* --ink-950 */
+  --tc-mono:var(--mono);
+  color:var(--text);
+}
+
+/* Links that wrap a whole row or card keep the text color. Links inside sentences stay accent. */
+.page :where(a[class]:not(.btn,.link,.idlink)){color:inherit}
+.link{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
+.link:hover{color:var(--accent-hover)}
+
+/* Form parts: the same values as `.f label`, `.f .hint` and the error text. */
+.app .label{display:block;font-size:12.5px;font-weight:500;margin-bottom:5px;color:var(--text);letter-spacing:-.003em}
+.app .help{font-size:12px;color:var(--text-3);margin-top:4px}
+.app .field-error{font-size:12.5px;color:var(--red);margin-top:4px;font-weight:500}
+.app select.sel{width:100%}
+.app .inp:disabled,.app .sel:disabled{background:var(--bg);color:var(--text-2);cursor:not-allowed}
+
+/* Buttons: centered labels when a button fills its row, and a 44 px size for gloved hands on the scanner. */
+.btn{justify-content:center}
+.btn.lg{height:44px;padding:0 18px;font-size:14px}
+.btn.danger:hover{background:var(--red-bg);border-color:#f4c4bf}
+
+/* The first block under the header band always overlaps it by 34 px, whatever spacing the page uses. */
+.page .ph + *{margin-top:0!important}
+.page > div > .ph:first-child{margin-top:0}
+
+/* Rows in this app are links, not clickable rows. */
+.t tbody tr{cursor:default}
+
+/* Native dialogs carry the `.modal` look; the backdrop is the `.modal-bg` scrim. */
+dialog.modal{border:0;padding:0;margin:auto;color:var(--text);overflow:hidden;display:flex;flex-direction:column}
+dialog.modal:not([open]){display:none}
+dialog.modal::backdrop{background:rgba(15,13,11,.46);backdrop-filter:blur(6px) saturate(.9);-webkit-backdrop-filter:blur(6px) saturate(.9);animation:fade-in var(--d-modal) var(--e-out)}
+dialog.modal .mhd{display:flex;align-items:flex-start;gap:12px;padding-right:12px}
+dialog.modal .mhd .mh{flex:1}
+dialog.modal .mhd .iconbtn{margin-top:14px;color:var(--text-2)}
+dialog.modal .mhd .iconbtn:hover{background:var(--sheet-2);border-color:var(--border);color:var(--text)}
+dialog.modal .mb{overflow:auto;flex:1}
+
+/* Empty states */
+.empty .ico{margin:0 auto 10px}
+.empty b{display:block;color:var(--text);font-weight:600}
+.empty p{margin:4px auto 0;max-width:420px}
+.empty .acts{margin-top:14px;display:flex;justify-content:center}
+
+/* Section cards whose body is a list run the list edge to edge. */
+.card-b.flush{padding:0}
+
+/* The phone tab bar sits over the bottom of the screen; toasts sit above it. */
+@media (max-width:760px){.toast{bottom:84px}}
+
+/* More menu on phones: the side bar's full list in a drawer. */
+.drawer .nav{padding:10px 12px}
+.drawer.dark{background:linear-gradient(180deg,var(--ink-950),var(--ink-900) 40%);color:var(--ink-text-2)}
+.drawer.dark .dh{border-bottom-color:var(--ink-line);color:var(--ink-text)}
+.drawer.dark .df{border-top-color:var(--ink-line)}
+.drawer .nav a .ind::before{display:none}
+
+/* Account menu */
+.menu .who{padding:8px 10px}
+.menu .who b{display:block}
+.menu .who .faint{font-size:12px}
+.menu .mi{color:var(--text)}
+.menu .mi.danger{color:var(--red)}
+
+@media print{.drawer,.scrim{display:none!important}}
+
+/* Filter chips: quiet until chosen, then the `.chip` accent. Tab rows use `.tabs`. */
+.app .chip{background:#fff;color:var(--text-2);border:1px solid var(--border-strong);cursor:pointer;white-space:nowrap;transition:background var(--d-hover) var(--e-ui),color var(--d-hover) var(--e-ui),border-color var(--d-hover) var(--e-ui)}
+.app .chip:hover{background:var(--sheet-2);color:var(--text)}
+.app .chip.on{background:var(--accent-weak);color:var(--accent);border-color:rgba(163,72,11,.28)}
+.app li.chip{cursor:default}
+
+/* Ledger strips with three or six figures (the strip in theme.css is laid out for four). */
+.grid.g4.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid.g4.k6{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:1280px){
+  .grid.g4.k6{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .grid.g4.k6>.kpi:nth-child(4){border-left:0}
+  .grid.g4.k6>.kpi:nth-child(n+4){border-top:1px solid var(--border)}
+}
+@media (max-width:760px){
+  .grid.g4.k3>.kpi{border-top:0;border-left:1px solid var(--border)}
+  .grid.g4.k3>.kpi:first-child{border-left:0}
+  .grid.g4.k6{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .grid.g4.k6>.kpi:nth-child(4){border-left:1px solid var(--border)}
+}
+
+/* Phones: the breadcrumb takes the free space so the bell and avatar sit at the right edge. */
+@media (max-width:760px){.top .crumb{flex:1;min-width:0}}
+
+/* The phone drawer lists the full side bar with labels (the icon rail rule hides them below 1100 px). */
+.drawer .nav a{justify-content:flex-start;padding:10px 12px}
+.drawer .nav a span{display:inline}
+.drawer .nav a .cnt{display:inline-block}
+
+/* A bare heading straight under the header band starts below it instead of overlapping it. */
+.ph:has(+ :is(h2,h3,p)){margin-bottom:18px}

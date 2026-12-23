@@ -48,8 +48,8 @@ export function ReportTable({ report }: { report: Report }) {
           <p className="text-sm text-zinc-600 dark:text-zinc-400">{report.description}</p>
         </div>
         <div className="flex gap-2">
-          <button className="btn btn-outline" onClick={csv} disabled={!report.rows.length}><Download className="h-4 w-4" aria-hidden /> CSV</button>
-          <button className="btn btn-dark" onClick={pdf} disabled={!report.rows.length}><FileText className="h-4 w-4" aria-hidden /> PDF</button>
+          <button className="btn" onClick={csv} disabled={!report.rows.length}><Download className="h-4 w-4" aria-hidden /> CSV</button>
+          <button className="btn pri" onClick={pdf} disabled={!report.rows.length}><FileText className="h-4 w-4" aria-hidden /> PDF</button>
         </div>
       </div>
       {report.summary && (
@@ -63,7 +63,7 @@ export function ReportTable({ report }: { report: Report }) {
         </dl>
       )}
       <div className="overflow-x-auto">
-        <table className="table">
+        <table className="t">
           <thead><tr>{report.columns.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
           <tbody>
             {report.rows.map((r, i) => (

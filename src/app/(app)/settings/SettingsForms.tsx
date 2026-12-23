@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/Toast";
-import { ThemeToggle } from "@/components/shell/ThemeToggle";
 import { createClient } from "@/lib/supabase/client";
 import { errorMessage } from "@/lib/utils";
 import type { Profile } from "@/lib/types";
@@ -25,13 +24,12 @@ export function ProfileSettings({ profile }: { profile: Profile }) {
   }
   return (
     <form onSubmit={save} className="grid gap-3 sm:grid-cols-2">
-      <div><label htmlFor="s-name" className="label">Full name</label><input id="s-name" className="input" value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} /></div>
-      <div><label htmlFor="s-email" className="label">E-mail</label><input id="s-email" className="input" value={profile.email} disabled /></div>
-      <div><label htmlFor="s-phone" className="label">Phone</label><input id="s-phone" type="tel" className="input" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></div>
-      <div><label htmlFor="s-title" className="label">Job title</label><input id="s-title" className="input" value={f.job_title} onChange={(e) => setF({ ...f, job_title: e.target.value })} /></div>
+      <div><label htmlFor="s-name" className="label">Full name</label><input id="s-name" className="inp" value={f.full_name} onChange={(e) => setF({ ...f, full_name: e.target.value })} /></div>
+      <div><label htmlFor="s-email" className="label">E-mail</label><input id="s-email" className="inp" value={profile.email} disabled /></div>
+      <div><label htmlFor="s-phone" className="label">Phone</label><input id="s-phone" type="tel" className="inp" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} /></div>
+      <div><label htmlFor="s-title" className="label">Job title</label><input id="s-title" className="inp" value={f.job_title} onChange={(e) => setF({ ...f, job_title: e.target.value })} /></div>
       <div className="flex items-center gap-3 sm:col-span-2">
-        <button className="btn btn-primary" disabled={busy}>Save profile</button>
-        <span className="text-sm font-semibold">Theme</span><ThemeToggle className="border-2 border-zinc-300 dark:border-zinc-700" />
+        <button className="btn pri" disabled={busy}>Save profile</button>
       </div>
     </form>
   );
@@ -56,9 +54,9 @@ export function PasswordSettings() {
   }
   return (
     <form onSubmit={save} className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-      <div><label htmlFor="pw-n" className="label">New password</label><input id="pw-n" type="password" autoComplete="new-password" className="input" value={pw} onChange={(e) => setPw(e.target.value)} /></div>
-      <div><label htmlFor="pw-c" className="label">Confirm</label><input id="pw-c" type="password" autoComplete="new-password" className="input" value={pw2} onChange={(e) => setPw2(e.target.value)} /></div>
-      <button className="btn btn-dark" disabled={busy}>Update</button>
+      <div><label htmlFor="pw-n" className="label">New password</label><input id="pw-n" type="password" autoComplete="new-password" className="inp" value={pw} onChange={(e) => setPw(e.target.value)} /></div>
+      <div><label htmlFor="pw-c" className="label">Confirm</label><input id="pw-c" type="password" autoComplete="new-password" className="inp" value={pw2} onChange={(e) => setPw2(e.target.value)} /></div>
+      <button className="btn pri" disabled={busy}>Update</button>
     </form>
   );
 }
@@ -112,9 +110,9 @@ export function OrgSettings({ settings }: { settings: Row[] }) {
               <>
                 <label htmlFor={id} className="label">{f.label}</label>
                 {f.type === "select" ? (
-                  <select id={id} className="input" value={String(vals[s.key])} onChange={(e) => setVals({ ...vals, [s.key]: e.target.value })}>{f.options!.map((o) => <option key={o}>{o}</option>)}</select>
+                  <select id={id} className="sel" value={String(vals[s.key])} onChange={(e) => setVals({ ...vals, [s.key]: e.target.value })}>{f.options!.map((o) => <option key={o}>{o}</option>)}</select>
                 ) : (
-                  <input id={id} type={f.type} className="input" value={String(vals[s.key] ?? "")} onChange={(e) => setVals({ ...vals, [s.key]: e.target.value })} />
+                  <input id={id} type={f.type} className="inp" value={String(vals[s.key] ?? "")} onChange={(e) => setVals({ ...vals, [s.key]: e.target.value })} />
                 )}
               </>
             )}
@@ -122,7 +120,7 @@ export function OrgSettings({ settings }: { settings: Row[] }) {
           </div>
         );
       })}
-      <div className="sm:col-span-2"><button className="btn btn-primary" disabled={busy}>Save settings</button></div>
+      <div className="sm:col-span-2"><button className="btn pri" disabled={busy}>Save settings</button></div>
     </form>
   );
 }
@@ -149,12 +147,12 @@ export function CategorySettings({ categories }: { categories: Row[] }) {
   return (
     <div className="space-y-3">
       <ul className="flex flex-wrap gap-2">
-        {categories.map((c) => <li key={c.id} className="chip border-zinc-300 dark:border-zinc-700"><span className="font-mono text-xs">{c.code}</span> {c.name}</li>)}
+        {categories.map((c) => <li key={c.id} className="chip"><span className="font-mono text-xs">{c.code}</span> {c.name}</li>)}
       </ul>
       <form onSubmit={add} className="grid gap-2 sm:grid-cols-[1fr_120px_auto] sm:items-end">
-        <div><label htmlFor="cat-name" className="label">New category</label><input id="cat-name" className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Pressure Washers" /></div>
-        <div><label htmlFor="cat-code" className="label">Code</label><input id="cat-code" className="input font-mono uppercase" maxLength={4} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="PWS" /></div>
-        <button className="btn btn-outline" disabled={busy}>Add</button>
+        <div><label htmlFor="cat-name" className="label">New category</label><input id="cat-name" className="inp" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Pressure Washers" /></div>
+        <div><label htmlFor="cat-code" className="label">Code</label><input id="cat-code" className="inp font-mono uppercase" maxLength={4} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="PWS" /></div>
+        <button className="btn" disabled={busy}>Add</button>
       </form>
     </div>
   );

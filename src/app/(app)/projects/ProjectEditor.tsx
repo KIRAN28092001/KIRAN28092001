@@ -40,21 +40,21 @@ export function ProjectEditor({ project }: { project?: Row }) {
 
   return (
     <>
-      <button className={project ? "btn btn-outline" : "btn btn-primary"} onClick={() => setOpen(true)}>
+      <button className={project ? "btn" : "btn pri"} onClick={() => setOpen(true)}>
         {project ? <Pencil className="h-4 w-4" aria-hidden /> : <Plus className="h-5 w-5" aria-hidden />} {project ? "Edit project" : "New project"}
       </button>
       <Dialog open={open} onClose={() => setOpen(false)} title={project ? `Edit ${project.name}` : "New project"}
-        footer={<><button className="btn btn-outline" onClick={() => setOpen(false)}>Cancel</button><button className="btn btn-primary" onClick={save} disabled={busy}>{busy ? "Saving…" : "Save"}</button></>}>
+        footer={<><button className="btn" onClick={() => setOpen(false)}>Cancel</button><button className="btn pri" onClick={save} disabled={busy}>{busy ? "Saving…" : "Save"}</button></>}>
         <div className="grid gap-3 sm:grid-cols-2">
-          <div><label htmlFor="p-code" className="label">Code *</label><input id="p-code" className="input uppercase" value={f.code} onChange={set("code")} /></div>
-          <div><label htmlFor="p-name" className="label">Name *</label><input id="p-name" className="input" value={f.name} onChange={set("name")} /></div>
-          <div className="sm:col-span-2"><label htmlFor="p-desc" className="label">Description</label><textarea id="p-desc" className="input" value={f.description} onChange={set("description")} /></div>
-          <div className="sm:col-span-2"><label htmlFor="p-loc" className="label">Location</label><input id="p-loc" className="input" value={f.location} onChange={set("location")} /></div>
+          <div><label htmlFor="p-code" className="label">Code *</label><input id="p-code" className="inp uppercase" value={f.code} onChange={set("code")} /></div>
+          <div><label htmlFor="p-name" className="label">Name *</label><input id="p-name" className="inp" value={f.name} onChange={set("name")} /></div>
+          <div className="sm:col-span-2"><label htmlFor="p-desc" className="label">Description</label><textarea id="p-desc" className="inp" value={f.description} onChange={set("description")} /></div>
+          <div className="sm:col-span-2"><label htmlFor="p-loc" className="label">Location</label><input id="p-loc" className="inp" value={f.location} onChange={set("location")} /></div>
           <div><label htmlFor="p-status" className="label">Status</label>
-            <select id="p-status" className="input" value={f.status} onChange={set("status")}><option value="planning">Planning</option><option value="active">Active</option><option value="on_hold">On hold</option><option value="completed">Completed</option></select></div>
+            <select id="p-status" className="sel" value={f.status} onChange={set("status")}><option value="planning">Planning</option><option value="active">Active</option><option value="on_hold">On hold</option><option value="completed">Completed</option></select></div>
           <div />
-          <div><label htmlFor="p-start" className="label">Start</label><input id="p-start" type="date" className="input" value={f.start_date} onChange={set("start_date")} /></div>
-          <div><label htmlFor="p-end" className="label">End</label><input id="p-end" type="date" className="input" value={f.end_date} onChange={set("end_date")} /></div>
+          <div><label htmlFor="p-start" className="label">Start</label><input id="p-start" type="date" className="inp" value={f.start_date} onChange={set("start_date")} /></div>
+          <div><label htmlFor="p-end" className="label">End</label><input id="p-end" type="date" className="inp" value={f.end_date} onChange={set("end_date")} /></div>
         </div>
       </Dialog>
     </>

@@ -29,7 +29,7 @@ export function PickButton({ ticket }: { ticket: { id: string; ticket_number: st
 
   return (
     <>
-      <button className="btn btn-primary" onClick={() => setOpen(true)}><PackageCheck className="h-5 w-5" aria-hidden /> Pick</button>
+      <button className="btn pri" onClick={() => setOpen(true)}><PackageCheck className="h-5 w-5" aria-hidden /> Pick</button>
       <Dialog open={open} onClose={() => setOpen(false)} title={`Pick ${ticket.ticket_number}`}>
         <div className="space-y-3">
           <p className="text-sm">
@@ -37,7 +37,7 @@ export function PickButton({ ticket }: { ticket: { id: string; ticket_number: st
           </p>
           <div>
             <label htmlFor={`pick-notes-${ticket.id}`} className="label">Staging note (optional)</label>
-            <input id={`pick-notes-${ticket.id}`} className="input" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. On pickup shelf 3 / loaded on truck 12" />
+            <input id={`pick-notes-${ticket.id}`} className="inp" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. On pickup shelf 3 / loaded on truck 12" />
           </div>
           <ScanInput onSubmit={pick} busy={busy} submitLabel="Stage" placeholder={ticket.suggested ?? "Scan unit barcode"} />
         </div>
@@ -48,6 +48,6 @@ export function PickButton({ ticket }: { ticket: { id: string; ticket_number: st
 
 export function PrintButton() {
   return (
-    <button className="btn btn-outline" onClick={() => window.print()}><Printer className="h-5 w-5" aria-hidden /> Print pick list</button>
+    <button className="btn" onClick={() => window.print()}><Printer className="h-5 w-5" aria-hidden /> Print pick list</button>
   );
 }

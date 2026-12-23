@@ -30,10 +30,10 @@ export default async function MyToolsPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="My Tools" subtitle="Everything you are responsible for right now, plus your history." actions={<Link href="/catalog" className="btn btn-primary"><Search className="h-5 w-5" aria-hidden /> Request tool</Link>} />
+      <PageHeader title="My tools" subtitle="Everything you are responsible for right now, plus your history." actions={<Link href="/catalog" className="btn pri"><Search className="h-5 w-5" aria-hidden /> Request tool</Link>} />
 
       {readyRows.length > 0 && (
-        <Section title="Ready for pickup" action={<Link href="/scanner?mode=collect" className="btn btn-primary btn-sm">Scan to collect</Link>}>
+        <Section title="Ready for pickup" action={<Link href="/scanner?mode=collect" className="btn pri sm">Scan to collect</Link>}>
           <RequestList rows={readyRows} showRequester={false} />
         </Section>
       )}
@@ -51,7 +51,7 @@ export default async function MyToolsPage() {
       <section aria-labelledby="active-h">
         <h2 id="active-h" className="mb-3 text-lg font-extrabold">Active tools ({rows.length})</h2>
         {rows.length === 0 ? (
-          <EmptyState icon={PackageOpen} title="You aren't holding any tools" action={<Link href="/catalog" className="btn btn-primary">Browse tools</Link>}>
+          <EmptyState icon={PackageOpen} title="You aren't holding any tools" action={<Link href="/catalog" className="btn pri">Browse tools</Link>}>
             Approved tools appear here once you scan them at collection.
           </EmptyState>
         ) : (
@@ -104,7 +104,7 @@ export default async function MyToolsPage() {
           <p className="py-4 text-center text-sm text-zinc-500">No past checkouts yet.</p>
         ) : (
           <div className="-mx-4 overflow-x-auto sm:-mx-5">
-            <table className="table">
+            <table className="t">
               <thead><tr><th scope="col">Tool</th><th scope="col">Unit</th><th scope="col">Project</th><th scope="col">Out</th><th scope="col">Closed</th><th scope="col">How</th></tr></thead>
               <tbody>
                 {((history ?? []) as Row[]).map((c) => (

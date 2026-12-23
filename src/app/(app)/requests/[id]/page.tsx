@@ -65,7 +65,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
             </p>
           </div>
           {(mine || profile.role !== "labor") && (
-            <Link href={`/scanner?mode=collect&request=${r.id}`} className="btn btn-primary btn-lg shrink-0"><ScanLine className="h-6 w-6" aria-hidden /> Scan to collect</Link>
+            <Link href={`/scanner?mode=collect&request=${r.id}`} className="btn pri lg shrink-0"><ScanLine className="h-6 w-6" aria-hidden /> Scan to collect</Link>
           )}
         </div>
       )}
@@ -88,7 +88,7 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
       ) : null}
 
       <div className="grid gap-5 lg:grid-cols-3">
-        <div className="card card-pad space-y-4">
+        <div className="card card-b space-y-4">
           <Link href={`/catalog/${r.parent?.id}`} className="flex items-center gap-3">
             <ToolImage src={r.parent?.image_url} alt="" className="h-20 w-20 shrink-0" />
             <div>

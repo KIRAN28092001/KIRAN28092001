@@ -64,7 +64,7 @@ export function UnitSerialRows({
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="font-semibold">Quick-fill warranty from purchase date:</span>
         {[12, 24, 36, 60].map((m) => (
-          <button key={m} type="button" className="chip border-zinc-300 text-xs dark:border-zinc-700" onClick={() => applyWarranty(m)}>
+          <button key={m} type="button" className="chip text-xs" onClick={() => applyWarranty(m)}>
             {m / 12} yr
           </button>
         ))}
@@ -88,17 +88,17 @@ export function UnitSerialRows({
                 <div>
                   <label htmlFor={`sn-${i}`} className="label text-xs">Manufacturer serial no.</label>
                   <div className="flex gap-2">
-                    <input id={`sn-${i}`} className="input font-mono" value={r.serial_number} onChange={(e) => set(i, { serial_number: e.target.value })} placeholder="Type or scan" autoComplete="off" />
+                    <input id={`sn-${i}`} className="inp font-mono" value={r.serial_number} onChange={(e) => set(i, { serial_number: e.target.value })} placeholder="Type or scan" autoComplete="off" />
                     <SerialScanButton onScan={(code) => set(i, { serial_number: code })} label={`Scan serial for unit ${n}`} />
                   </div>
                 </div>
                 <div>
                   <label htmlFor={`pd-${i}`} className="label text-xs">Purchase date</label>
-                  <input id={`pd-${i}`} type="date" className="input" value={r.purchase_date} onChange={(e) => set(i, { purchase_date: e.target.value })} />
+                  <input id={`pd-${i}`} type="date" className="inp" value={r.purchase_date} onChange={(e) => set(i, { purchase_date: e.target.value })} />
                 </div>
                 <div>
                   <label htmlFor={`we-${i}`} className="label text-xs">Warranty expires</label>
-                  <input id={`we-${i}`} type="date" className="input" value={r.warranty_expires_on} min={r.purchase_date || undefined} onChange={(e) => set(i, { warranty_expires_on: e.target.value })} />
+                  <input id={`we-${i}`} type="date" className="inp" value={r.warranty_expires_on} min={r.purchase_date || undefined} onChange={(e) => set(i, { warranty_expires_on: e.target.value })} />
                 </div>
               </div>
               {errors[i] && <p className="field-error">{errors[i]}</p>}

@@ -5,6 +5,11 @@
 @layer base {
   :root {
     color-scheme: light;
+    /* palette read by Tailwind colors (see tailwind.config.ts); the app shell overrides these */
+    --tc-zinc-50: 250 250 250; --tc-zinc-100: 244 244 245; --tc-zinc-200: 228 228 231; --tc-zinc-300: 212 212 216;
+    --tc-zinc-400: 161 161 170; --tc-zinc-500: 113 113 122; --tc-zinc-600: 82 82 91; --tc-zinc-700: 63 63 70;
+    --tc-zinc-800: 39 39 42; --tc-zinc-900: 24 24 27; --tc-zinc-950: 9 9 11;
+    --tc-yellow: 245 184 0; --tc-yellow-dark: 217 158 0; --tc-charcoal: 28 28 30; --tc-coal: 17 17 19;
   }
   .dark {
     color-scheme: dark;
@@ -30,61 +35,61 @@
 }
 
 @layer components {
-  .card {
+  .card:not(.app *) {
     @apply rounded-2xl border border-zinc-200 bg-white shadow-card dark:border-zinc-800 dark:bg-zinc-900;
   }
-  .card-pad {
+  .card-pad:not(.app *) {
     @apply p-4 sm:p-5;
   }
-  .btn {
+  .btn:not(.app *) {
     @apply inline-flex min-h-[44px] select-none items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
   }
-  .btn-lg {
+  .btn-lg:not(.app *) {
     @apply min-h-[56px] px-6 text-base;
   }
-  .btn-sm {
+  .btn-sm:not(.app *) {
     @apply min-h-[36px] px-3 text-xs;
   }
-  .btn-primary {
+  .btn-primary:not(.app *) {
     @apply bg-brand-yellow text-brand-charcoal hover:bg-brand-yellow-dark;
   }
-  .btn-dark {
+  .btn-dark:not(.app *) {
     @apply bg-brand-charcoal text-white hover:bg-black dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white;
   }
-  .btn-outline {
+  .btn-outline:not(.app *) {
     @apply border-2 border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800;
   }
-  .btn-danger {
+  .btn-danger:not(.app *) {
     @apply bg-red-700 text-white hover:bg-red-800;
   }
-  .btn-ghost {
+  .btn-ghost:not(.app *) {
     @apply text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800;
   }
-  .input {
+  .input:not(.app *) {
     @apply block min-h-[44px] w-full rounded-xl border-2 border-zinc-300 bg-white px-3 py-2 text-base text-zinc-900 placeholder:text-zinc-500 focus:border-brand-yellow-dark focus:outline-none focus:ring-4 focus:ring-brand-yellow/40 disabled:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:placeholder:text-zinc-500;
   }
-  .label {
+  .label:not(.app *) {
     @apply mb-1.5 block text-sm font-semibold text-zinc-800 dark:text-zinc-200;
   }
-  .help {
+  .help:not(.app *) {
     @apply mt-1 text-xs text-zinc-600 dark:text-zinc-400;
   }
-  .field-error {
+  .field-error:not(.app *) {
     @apply mt-1 text-sm font-medium text-red-700 dark:text-red-400;
   }
-  .table {
+  .table:not(.app *) {
     @apply w-full text-left text-sm;
   }
-  .table th {
+  .table:not(.app *) th {
     @apply whitespace-nowrap border-b border-zinc-200 bg-zinc-50 px-3 py-2.5 text-xs font-bold uppercase tracking-wide text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400;
   }
-  .table td {
+  .table:not(.app *) td {
     @apply border-b border-zinc-100 px-3 py-2.5 align-top dark:border-zinc-800;
   }
-  .link {
+  .link:not(.app *) {
     @apply font-semibold text-amber-800 underline-offset-2 hover:underline dark:text-brand-yellow;
   }
-  .chip {
+  .chip:not(.app *) {
     @apply inline-flex min-h-[36px] items-center gap-1.5 rounded-full border-2 px-3 text-sm font-semibold transition-colors;
   }
 }

@@ -32,7 +32,7 @@ export default async function TransferPage({ params }: { params: Promise<{ id: s
     <div className="space-y-5">
       <PageHeader back={{ href: "/transfers", label: "Transfers" }} title={t.transfer_number} subtitle={<span className="flex flex-wrap gap-2"><TransferStatusBadge status={t.status} /><ReviewBadge status={t.lead_review} /></span>} />
       <div className="grid gap-5 lg:grid-cols-3">
-        <div className="card card-pad space-y-4">
+        <div className="card card-b space-y-4">
           <Link href={`/units/${t.unit?.id}`} className="flex items-center gap-3">
             <ToolImage src={t.unit?.parent?.image_url} alt="" className="h-20 w-20 shrink-0" />
             <div>

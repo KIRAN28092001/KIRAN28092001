@@ -1,4 +1,5 @@
 "use client";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { useMemo, useState, useDeferredValue } from "react";
 import Link from "next/link";
 import { Camera, Filter, MapPin, PackageX, Search, SlidersHorizontal, X } from "lucide-react";
@@ -94,16 +95,14 @@ export function CatalogBrowser({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Request a tool</h1>
-          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">Search by name, brand, category, parent code, serial or barcode, or scan a label.</p>
-        </div>
-        <NewToolRequestButton projects={requestProjects} categories={categories} initialName={q} label="Need a tool we don't have?" />
-      </div>
+      <PageHeader
+        title="Request a tool"
+        subtitle="Search by name, brand, category, parent code, serial or barcode, or scan a label."
+        actions={<NewToolRequestButton projects={requestProjects} categories={categories} initialName={q} label="Need a tool we don't have?" />}
+      />
 
       {/* Search bar */}
-      <div className="sticky top-16 z-10 -mx-3 space-y-2 bg-stone-100/95 px-3 py-2 backdrop-blur dark:bg-brand-coal/95 sm:mx-0 sm:px-0">
+      <div className="card sticky top-16 z-10 space-y-2 p-3">
         <div className="flex gap-2">
           <div className="relative flex-1">
             <label htmlFor="catalog-search" className="sr-only">Search tools</label>
@@ -117,7 +116,7 @@ export function CatalogBrowser({
                 if (e.key === "Enter") handleScan(q.trim());
               }}
               placeholder="Drill, Milwaukee, MIL-DRL-101-02…"
-              className="input min-h-[60px] pl-12 pr-10 text-lg"
+              className="inp min-h-[60px] pl-12 pr-10 text-lg"
               autoComplete="off"
             />
             {q && (
@@ -126,11 +125,11 @@ export function CatalogBrowser({
               </button>
             )}
           </div>
-          <button className={`btn btn-lg ${scan ? "btn-dark" : "btn-primary"}`} onClick={() => setScan((s) => !s)} aria-pressed={scan} aria-label="Scan barcode with camera">
+          <button className="btn lg pri" onClick={() => setScan((s) => !s)} aria-pressed={scan} aria-label="Scan barcode with camera">
             <Camera className="h-6 w-6" aria-hidden />
             <span className="hidden sm:inline">Scan</span>
           </button>
-          <button className="btn btn-outline btn-lg relative" onClick={() => setShowFilters((s) => !s)} aria-expanded={showFilters} aria-controls="catalog-filters" aria-label="Filters and sorting">
+          <button className="btn lg relative" onClick={() => setShowFilters((s) => !s)} aria-expanded={showFilters} aria-controls="catalog-filters" aria-label="Filters and sorting">
             <SlidersHorizontal className="h-6 w-6" aria-hidden />
             <span className="hidden sm:inline">Filters</span>
             {activeFilterCount > 0 && <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-brand-yellow text-xs font-bold text-black">{activeFilterCount}</span>}
@@ -145,13 +144,13 @@ export function CatalogBrowser({
             ["available", "Available now"],
             ["unavailable", "Unavailable"],
           ].map(([v, l]) => (
-            <button key={v} onClick={() => setAvailability(v)} aria-pressed={availability === v} className={cn("chip shrink-0", availability === v ? "border-brand-charcoal bg-brand-charcoal text-white dark:border-brand-yellow dark:bg-brand-yellow dark:text-black" : "border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-900")}>
+            <button key={v} onClick={() => setAvailability(v)} aria-pressed={availability === v} className={cn("chip shrink-0", availability === v && "on")}>
               {l}
             </button>
           ))}
           <span className="mx-1 w-px shrink-0 bg-zinc-300 dark:bg-zinc-700" aria-hidden />
           {categories.map((c) => (
-            <button key={c.id} onClick={() => setCategory(category === c.id ? "all" : c.id)} aria-pressed={category === c.id} className={cn("chip shrink-0", category === c.id ? "border-brand-yellow bg-brand-yellow text-black" : "border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-900")}>
+            <button key={c.id} onClick={() => setCategory(category === c.id ? "all" : c.id)} aria-pressed={category === c.id} className={cn("chip shrink-0", category === c.id && "on")}>
               {c.name}
             </button>
           ))}
@@ -159,24 +158,24 @@ export function CatalogBrowser({
       </div>
 
       {showFilters && (
-        <div id="catalog-filters" className="card card-pad grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div id="catalog-filters" className="card card-b grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <div>
             <label htmlFor="f-cat" className="label">Category</label>
-            <select id="f-cat" className="input" value={category} onChange={(e) => setCategory(e.target.value)}>
+            <select id="f-cat" className="sel" value={category} onChange={(e) => setCategory(e.target.value)}>
               <option value="all">All categories</option>
               {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
           <div>
             <label htmlFor="f-proj" className="label">Project</label>
-            <select id="f-proj" className="input" value={project} onChange={(e) => setProject(e.target.value)}>
+            <select id="f-proj" className="sel" value={project} onChange={(e) => setProject(e.target.value)}>
               <option value="all">All projects</option>
               {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </div>
           <div>
             <label htmlFor="f-cond" className="label">Condition</label>
-            <select id="f-cond" className="input" value={condition} onChange={(e) => setCondition(e.target.value)}>
+            <select id="f-cond" className="sel" value={condition} onChange={(e) => setCondition(e.target.value)}>
               <option value="all">Any condition</option>
               <option value="good">Good</option>
               <option value="fair">Some units fair</option>
@@ -185,14 +184,14 @@ export function CatalogBrowser({
           </div>
           <div>
             <label htmlFor="f-loc" className="label">Location</label>
-            <select id="f-loc" className="input" value={location} onChange={(e) => setLocation(e.target.value)}>
+            <select id="f-loc" className="sel" value={location} onChange={(e) => setLocation(e.target.value)}>
               <option value="all">All locations</option>
               {locations.map((l) => <option key={l} value={l}>{l}</option>)}
             </select>
           </div>
           <div>
             <label htmlFor="f-sort" className="label">Sort by</label>
-            <select id="f-sort" className="input" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+            <select id="f-sort" className="sel" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
               <option value="availability">Availability</option>
               <option value="name">Name (A–Z)</option>
               <option value="recent">Recently added</option>
@@ -203,7 +202,7 @@ export function CatalogBrowser({
           </div>
           {activeFilterCount > 0 && (
             <button
-              className="btn btn-ghost sm:col-span-2 lg:col-span-5"
+              className="btn ghost sm:col-span-2 lg:col-span-5"
               onClick={() => {
                 setCategory("all");
                 setAvailability("all");
@@ -223,7 +222,7 @@ export function CatalogBrowser({
       </p>
 
       {filtered.length === 0 ? (
-        <EmptyState icon={PackageX} title="No tools match" action={<NewToolRequestButton projects={requestProjects} categories={categories} initialName={q} className="btn btn-primary" label="Request this as a new tool" />}>
+        <EmptyState icon={PackageX} title="No tools match" action={<NewToolRequestButton projects={requestProjects} categories={categories} initialName={q} className="btn pri" label="Request this as a new tool" />}>
           Try a different search or clear filters. If the company doesn&apos;t have this tool, describe it and your Project Lead and the tool crib will review it.
         </EmptyState>
       ) : (
@@ -255,11 +254,11 @@ export function CatalogBrowser({
                     {i.overall_condition !== "good" && <Badge tone={i.overall_condition === "attention" ? "orange" : "yellow"} dot={false}>{i.overall_condition === "attention" ? "Some units down" : "Fair"}</Badge>}
                   </div>
                   {mine ? (
-                    <Link href="/requests" className="btn btn-outline btn-sm">Requested</Link>
+                    <Link href="/requests" className="btn sm">Requested</Link>
                   ) : available ? (
-                    <button className="btn btn-primary" onClick={() => setTarget(i)} aria-label={`Request ${i.name}`}>Request</button>
+                    <button className="btn pri" onClick={() => setTarget(i)} aria-label={`Request ${i.name}`}>Request</button>
                   ) : (
-                    <Link href={`/catalog/${i.id}`} className="btn btn-outline btn-sm">Who has it?</Link>
+                    <Link href={`/catalog/${i.id}`} className="btn sm">Who has it?</Link>
                   )}
                 </div>
               </li>

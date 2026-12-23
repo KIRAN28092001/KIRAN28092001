@@ -72,7 +72,7 @@ async function LaborDashboard({ firstName, userId, stats }: { firstName: string;
       </div>
 
       {ready.length > 0 && (
-        <Section title="✅ Ready for pickup" action={<Link href="/scanner" className="btn btn-primary btn-sm">Scan to collect</Link>}>
+        <Section title="Ready for pickup" action={<Link href="/scanner" className="btn pri sm">Scan to collect</Link>}>
           <RequestList rows={ready} showRequester={false} />
         </Section>
       )}
@@ -82,18 +82,18 @@ async function LaborDashboard({ firstName, userId, stats }: { firstName: string;
         </Section>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid g4 k3">
         <StatCard label="My active tools" value={stats.my_active} icon={PackageCheck} accent="blue" href="/my-tools" />
         <StatCard label="My open requests" value={open.length + ready.length} icon={ClipboardCheck} accent="yellow" href="/requests" />
         <StatCard label="Overdue" value={stats.overdue} icon={AlertTriangle} accent={stats.overdue ? "red" : "default"} href="/my-tools" />
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Section title="My Active Tools" action={<Link href="/my-tools" className="link text-sm">View all</Link>}>
+        <Section title="My active tools" action={<Link href="/my-tools" className="link text-sm">View all</Link>}>
           <CheckoutList rows={(active ?? []) as Row[]} showHolder={false} empty="You aren't holding any tools." />
         </Section>
         <div className="space-y-5">
-          <Section title="My Project">
+          <Section title="My project">
             {(projects ?? []).length === 0 ? (
               <p className="py-4 text-sm text-zinc-500">You are not assigned to a project yet. Ask your Project Lead.</p>
             ) : (
@@ -138,8 +138,8 @@ async function LeadDashboard({ firstName, userId, stats }: { firstName: string; 
 
   return (
     <div className="space-y-5">
-      <PageHeader title={`Good to see you, ${firstName}`} subtitle="Project Lead dashboard: approvals, custody and accountability for your projects." actions={<Link href="/inventory/new" className="btn btn-outline"><Plus className="h-5 w-5" aria-hidden /> Add tool</Link>} />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <PageHeader title={`Good to see you, ${firstName}`} subtitle="Project Lead dashboard: approvals, custody and accountability for your projects." actions={<Link href="/inventory/new" className="btn"><Plus className="h-5 w-5" aria-hidden /> Add tool</Link>} />
+      <div className="grid g4">
         <StatCard label="Pending approvals" value={stats.pending_requests} icon={ClipboardCheck} accent="yellow" href="/requests?tab=approvals" />
         <StatCard label="Transfers to review" value={stats.transfers_to_review} icon={ArrowLeftRight} accent="blue" href="/transfers" />
         <StatCard label="Overdue tools" value={stats.overdue} icon={AlertTriangle} accent={stats.overdue ? "red" : "default"} />
@@ -191,13 +191,13 @@ async function CompanyDashboard({ firstName, role, stats }: { firstName: string;
         subtitle={`${ROLE_LABEL[role]} dashboard · all projects`}
         actions={
           <>
-            <Link href="/scanner" className="btn btn-primary"><ScanLine className="h-5 w-5" aria-hidden /> Check-out / Check-in</Link>
-            <Link href="/inventory/new" className="btn btn-outline"><Plus className="h-5 w-5" aria-hidden /> Add tool</Link>
-            {im && <Link href="/labels" className="btn btn-outline"><Tag className="h-5 w-5" aria-hidden /> Labels</Link>}
+            <Link href="/scanner" className="btn pri"><ScanLine className="h-5 w-5" aria-hidden /> Check-out / Check-in</Link>
+            <Link href="/inventory/new" className="btn"><Plus className="h-5 w-5" aria-hidden /> Add tool</Link>
+            {im && <Link href="/labels" className="btn"><Tag className="h-5 w-5" aria-hidden /> Labels</Link>}
           </>
         }
       />
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <div className="grid g4 k6">
         <StatCard label="Total tools" value={stats.total_tools} icon={Boxes} href="/inventory" />
         <StatCard label="Available" value={stats.available} icon={CheckCircle2} accent="green" href="/catalog?availability=available" />
         <StatCard label="Checked out" value={stats.checked_out} icon={PackageCheck} accent="blue" href="/reports?tab=checked_out" />
@@ -206,7 +206,7 @@ async function CompanyDashboard({ firstName, role, stats }: { firstName: string;
         <StatCard label="Needs attention" value={stats.attention} icon={Wrench} accent={stats.attention ? "red" : "default"} href="/reports?tab=attention" />
       </div>
 
-      <Section title={`Pick tickets to fill (${(picks ?? []).length})`} action={<Link href="/pick-tickets" className="btn btn-primary btn-sm"><PackageCheck className="h-4 w-4" aria-hidden /> Open pick queue</Link>}>
+      <Section title={`Pick tickets to fill (${(picks ?? []).length})`} action={<Link href="/pick-tickets" className="btn pri sm"><PackageCheck className="h-4 w-4" aria-hidden /> Open pick queue</Link>}>
         {(picks ?? []).length === 0 ? (
           <p className="py-4 text-center text-sm text-zinc-500">No approved requests waiting to be picked.</p>
         ) : (
@@ -230,7 +230,7 @@ async function CompanyDashboard({ firstName, role, stats }: { firstName: string;
         <Section title="Recent transfers" action={<Link href="/transfers" className="link text-sm">All</Link>}>
           <TransferList rows={(transfers ?? []) as Row[]} />
         </Section>
-        <Section title="Low stock & maintenance alerts">
+        <Section title="Low stock and maintenance alerts">
           <ul className="space-y-2 text-sm">
             {lowStock.slice(0, 6).map((c) => (
               <li key={c.id} className="flex items-center justify-between gap-2">
@@ -264,7 +264,7 @@ async function CompanyDashboard({ firstName, role, stats }: { firstName: string;
 function ProjectStats({ stats }: { stats: DashboardStats }) {
   if (!stats.by_project?.length) return null;
   return (
-    <section aria-labelledby="by-project" className="card card-pad">
+    <section aria-labelledby="by-project" className="card card-b">
       <div className="mb-3 flex items-center justify-between">
         <h2 id="by-project" className="text-base font-extrabold">Tools by project</h2>
         <PackageSearch className="h-5 w-5 text-zinc-400" aria-hidden />

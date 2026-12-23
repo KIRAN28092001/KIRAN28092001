@@ -49,7 +49,7 @@ export function MemberManager({ projectId, members, candidates, isAdmin, canMana
               <div className="text-xs text-zinc-500">{m.member_role === "lead" ? "Project Lead" : m.user?.job_title ?? ROLE_LABEL[m.user?.role as keyof typeof ROLE_LABEL]}</div>
             </div>
             {canManage && (isAdmin || m.member_role === "member") && (
-              <button className="btn btn-ghost btn-sm" onClick={() => setRemoving(m)} aria-label={`Remove ${m.user?.full_name}`}><X className="h-4 w-4" /></button>
+              <button className="btn ghost sm" onClick={() => setRemoving(m)} aria-label={`Remove ${m.user?.full_name}`}><X className="h-4 w-4" /></button>
             )}
           </li>
         ))}
@@ -57,14 +57,14 @@ export function MemberManager({ projectId, members, candidates, isAdmin, canMana
       {canManage && (
         <div className="flex flex-col gap-2 border-t border-zinc-100 pt-3 dark:border-zinc-800">
           <label htmlFor="add-member" className="label">Add member</label>
-          <select id="add-member" className="input" value={userId} onChange={(e) => setUserId(e.target.value)}>
+          <select id="add-member" className="sel" value={userId} onChange={(e) => setUserId(e.target.value)}>
             <option value="">Select person…</option>
             {options.map((c) => <option key={c.id} value={c.id}>{c.full_name} · {ROLE_LABEL[c.role as keyof typeof ROLE_LABEL]}</option>)}
           </select>
           {isAdmin && (
             <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" className="h-5 w-5 accent-brand-yellow" checked={asLead} onChange={(e) => setAsLead(e.target.checked)} /> Assign as Project Lead</label>
           )}
-          <button className="btn btn-primary" onClick={add} disabled={!userId || busy}><UserPlus className="h-4 w-4" aria-hidden /> Add</button>
+          <button className="btn pri" onClick={add} disabled={!userId || busy}><UserPlus className="h-4 w-4" aria-hidden /> Add</button>
         </div>
       )}
       <ConfirmDialog open={!!removing} onClose={() => setRemoving(null)} onConfirm={remove} busy={busy} tone="danger" title="Remove member?" confirmLabel="Remove">

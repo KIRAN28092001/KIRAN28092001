@@ -38,19 +38,19 @@ export function InventoryTable({ items, categories }: { items: CatalogItem[]; ca
 
   return (
     <div className="space-y-3">
-      <div className="card card-pad grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto_auto_auto]">
+      <div className="card card-b grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto_auto_auto]">
         <div className="relative">
           <label htmlFor="inv-q" className="sr-only">Search inventory</label>
           <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-500" aria-hidden />
-          <input id="inv-q" className="input pl-10" placeholder="Search name, code, serial, supplier…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input id="inv-q" className="inp pl-10" placeholder="Search name, code, serial, supplier…" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
         <label className="sr-only" htmlFor="inv-cat">Category</label>
-        <select id="inv-cat" className="input" value={cat} onChange={(e) => setCat(e.target.value)}>
+        <select id="inv-cat" className="sel" value={cat} onChange={(e) => setCat(e.target.value)}>
           <option value="all">All categories</option>
           {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         <label className="sr-only" htmlFor="inv-stock">Stock filter</label>
-        <select id="inv-stock" className="input" value={stock} onChange={(e) => setStock(e.target.value)}>
+        <select id="inv-stock" className="sel" value={stock} onChange={(e) => setStock(e.target.value)}>
           <option value="all">All stock &amp; warranty</option>
           <option value="low">Below minimum stock</option>
           <option value="attention">Has damaged / maintenance / missing</option>
@@ -58,10 +58,10 @@ export function InventoryTable({ items, categories }: { items: CatalogItem[]; ca
           <option value="warranty_active">Has active warranties</option>
         </select>
         <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" className="h-5 w-5 accent-brand-yellow" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} /> Archived</label>
-        <button className="btn btn-outline" onClick={exportCSV}><Download className="h-4 w-4" aria-hidden /> CSV</button>
+        <button className="btn" onClick={exportCSV}><Download className="h-4 w-4" aria-hidden /> CSV</button>
       </div>
       <div className="card overflow-x-auto">
-        <table className="table">
+        <table className="t">
           <caption className="sr-only">Inventory list</caption>
           <thead>
             <tr><th scope="col">Tool</th><th scope="col">Parent code</th><th scope="col">Category</th><th scope="col" className="text-right">Avail / Total</th><th scope="col">Out</th><th scope="col">Attention</th><th scope="col">Warranty</th><th scope="col">Home</th><th scope="col" className="text-right">Value</th></tr>

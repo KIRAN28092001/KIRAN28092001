@@ -188,21 +188,21 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   return (
     <div className="space-y-4">
       <PageHeader title="Reports" subtitle={profile.role === "project_lead" ? "Scoped to your projects" : "Company-wide"} />
-      <nav className="flex gap-2 overflow-x-auto pb-1" aria-label="Reports">
+      <nav className="tabs" aria-label="Reports">
         {TABS.map(([k, l]) => (
-          <Link key={k} href={`/reports?tab=${k}${project ? `&project=${project}` : ""}`} aria-current={tab === k ? "page" : undefined} className={cn("chip shrink-0", tab === k ? "border-brand-charcoal bg-brand-charcoal text-white dark:border-brand-yellow dark:bg-brand-yellow dark:text-black" : "border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-900")}>{l}</Link>
+          <Link key={k} href={`/reports?tab=${k}${project ? `&project=${project}` : ""}`} aria-current={tab === k ? "page" : undefined} className={tab === k ? "on" : ""}>{l}</Link>
         ))}
       </nav>
       <form className="flex flex-wrap items-end gap-2" action="/reports">
         <input type="hidden" name="tab" value={tab} />
         <div>
           <label htmlFor="rp-project" className="label">Project</label>
-          <select id="rp-project" name="project" defaultValue={project ?? "all"} className="input min-w-[200px]">
+          <select id="rp-project" name="project" defaultValue={project ?? "all"} className="sel min-w-[200px]">
             <option value="all">{profile.role === "project_lead" ? "All my projects" : "All projects"}</option>
             {projects.filter((p) => !projectIds || projectIds.includes(p.id)).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
         </div>
-        <button className="btn btn-outline">Apply</button>
+        <button className="btn">Apply</button>
       </form>
       <ReportTable report={report} />
     </div>

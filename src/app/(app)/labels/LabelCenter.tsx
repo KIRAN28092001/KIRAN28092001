@@ -91,24 +91,24 @@ export function LabelCenter({ parents, units, labels, org, defaultSize, initialP
   return (
     <div className="space-y-4">
       <div className="no-print">
-        <PageHeader title="Barcode Label Center" subtitle="Code 128 labels for every tracked unit. Export PDF for thermal or sheet printers, PNG for single labels." />
-        <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
-          <div className="card card-pad space-y-3">
+        <PageHeader title="Barcode label center" subtitle="Code 128 labels for every tracked unit. Export PDF for thermal or sheet printers, PNG for single labels." />
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="card card-b space-y-3">
             <div className="flex flex-col gap-2 sm:flex-row">
               <div className="relative flex-1">
                 <label htmlFor="lbl-q" className="sr-only">Search units</label>
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-500" aria-hidden />
-                <input id="lbl-q" className="input pl-10" placeholder="Search unit code, tool, serial…" value={q} onChange={(e) => setQ(e.target.value)} />
+                <input id="lbl-q" className="inp pl-10" placeholder="Search unit code, tool, serial…" value={q} onChange={(e) => setQ(e.target.value)} />
               </div>
               <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" className="h-5 w-5 accent-brand-yellow" checked={onlyUnprinted} onChange={(e) => setOnlyUnprinted(e.target.checked)} /> Never printed</label>
             </div>
             <div className="flex flex-wrap gap-2 text-sm">
-              <button className="btn btn-outline btn-sm" onClick={() => setSelected(new Set([...selected, ...visible.map((u) => u.id)]))}>Select all shown ({visible.length})</button>
-              <button className="btn btn-ghost btn-sm" onClick={() => setSelected(new Set())}>Clear selection</button>
+              <button className="btn sm" onClick={() => setSelected(new Set([...selected, ...visible.map((u) => u.id)]))}>Select all shown ({visible.length})</button>
+              <button className="btn ghost sm" onClick={() => setSelected(new Set())}>Clear selection</button>
               <span className="self-center font-semibold">{selected.size} selected</span>
             </div>
             <div className="max-h-[420px] overflow-y-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
-              <table className="table">
+              <table className="t">
                 <thead className="sticky top-0"><tr><th scope="col" className="w-10"><span className="sr-only">Select</span></th><th scope="col">Unit</th><th scope="col">Tool</th><th scope="col">Printed</th></tr></thead>
                 <tbody>
                   {visible.map((u) => {
@@ -128,10 +128,10 @@ export function LabelCenter({ parents, units, labels, org, defaultSize, initialP
             </div>
           </div>
 
-          <div className="card card-pad space-y-4">
+          <div className="card card-b space-y-4">
             <div>
               <label htmlFor="lbl-size" className="label">Label size</label>
-              <select id="lbl-size" className="input" value={size} onChange={(e) => setSize(e.target.value as LabelSize)}>
+              <select id="lbl-size" className="sel" value={size} onChange={(e) => setSize(e.target.value as LabelSize)}>
                 {Object.entries(LABEL_SIZES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
               </select>
             </div>
@@ -142,9 +142,9 @@ export function LabelCenter({ parents, units, labels, org, defaultSize, initialP
             </fieldset>
             <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" className="h-5 w-5 accent-brand-yellow" checked={includeParent} onChange={(e) => setIncludeParent(e.target.checked)} /> Include parent-code shelf labels</label>
             <div className="grid gap-2">
-              <button className="btn btn-primary btn-lg" onClick={pdf}><Download className="h-5 w-5" aria-hidden /> Download PDF ({labelData.length})</button>
-              <button className="btn btn-outline" onClick={png}><FileImage className="h-5 w-5" aria-hidden /> Download PNG</button>
-              <button className="btn btn-outline" onClick={print}><Printer className="h-5 w-5" aria-hidden /> Print ({labelData.length})</button>
+              <button className="btn pri lg" onClick={pdf}><Download className="h-5 w-5" aria-hidden /> Download PDF ({labelData.length})</button>
+              <button className="btn" onClick={png}><FileImage className="h-5 w-5" aria-hidden /> Download PNG</button>
+              <button className="btn" onClick={print}><Printer className="h-5 w-5" aria-hidden /> Print ({labelData.length})</button>
               <p className="help">Printing opens the exact-size PDF. In the print dialog choose <strong>Actual size / Scale 100%</strong> (not “Fit to page”) and, for thermal printers, the matching label stock.</p>
             </div>
           </div>

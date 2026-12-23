@@ -37,23 +37,23 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
   return (
     <div className="space-y-4">
       <PageHeader title="People" subtitle="Everyone in the company and the tools they're holding. Click a person to see all their tools across every project." />
-      <form action="/people" className="card card-pad flex flex-col gap-2 sm:flex-row">
+      <form action="/people" className="card card-b flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
           <label htmlFor="pp-q" className="sr-only">Search people</label>
           <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-500" aria-hidden />
-          <input id="pp-q" name="q" defaultValue={sp.q} className="input pl-10" placeholder="Name, e-mail, badge ID, trade…" />
+          <input id="pp-q" name="q" defaultValue={sp.q} className="inp pl-10" placeholder="Name, e-mail, badge ID, trade…" />
         </div>
         <label htmlFor="pp-project" className="sr-only">Project</label>
-        <select id="pp-project" name="project" defaultValue={sp.project ?? ""} className="input sm:w-56">
+        <select id="pp-project" name="project" defaultValue={sp.project ?? ""} className="sel sm:w-56">
           <option value="">All projects</option>
           {((projects ?? []) as Row[]).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
         {sp.holding && <input type="hidden" name="holding" value={sp.holding} />}
-        <button className="btn btn-primary">Search</button>
+        <button className="btn pri">Search</button>
       </form>
       <nav className="flex gap-2 overflow-x-auto" aria-label="Filter people">
         {[["", "Everyone"], ["1", "Holding tools"], ["overdue", "Has overdue tools"]].map(([v, l]) => (
-          <Link key={v} href={qs({ holding: v })} aria-current={(sp.holding ?? "") === v ? "page" : undefined} className={cn("chip shrink-0", (sp.holding ?? "") === v ? "border-brand-charcoal bg-brand-charcoal text-white dark:border-brand-yellow dark:bg-brand-yellow dark:text-black" : "border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-900")}>{l}</Link>
+          <Link key={v} href={qs({ holding: v })} aria-current={(sp.holding ?? "") === v ? "page" : undefined} className={cn("chip shrink-0", (sp.holding ?? "") === v && "on")}>{l}</Link>
         ))}
       </nav>
       {list.length === 0 ? (
@@ -65,7 +65,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
             const initials = p.full_name.split(" ").map((s: string) => s[0]).join("").slice(0, 2).toUpperCase();
             return (
               <li key={p.id}>
-                <Link href={`/people/${p.id}`} className="card card-pad flex h-full items-start gap-3 transition hover:border-brand-yellow">
+                <Link href={`/people/${p.id}`} className="card card-b flex h-full items-start gap-3 transition hover:border-brand-yellow">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-yellow font-bold text-brand-charcoal" aria-hidden>{initials}</span>
                   <div className="min-w-0 flex-1">
                     <div className="font-extrabold">{p.full_name}</div>

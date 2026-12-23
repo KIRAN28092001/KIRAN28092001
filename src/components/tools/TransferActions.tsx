@@ -35,9 +35,9 @@ export function TransferActions({ transferId, unitCode, canAcknowledge, canRevie
         <div className="space-y-3 rounded-2xl border-4 border-orange-400 bg-orange-50 p-4 dark:bg-orange-950/30">
           <p className="font-bold">This tool is being transferred to you. Inspect it, then scan its barcode or confirm.</p>
           <div className="flex flex-wrap gap-2">
-            <button className="btn btn-primary btn-lg" onClick={() => setScan((s) => !s)}><ScanLine className="h-5 w-5" aria-hidden /> Scan to accept</button>
-            <button className="btn btn-dark btn-lg" onClick={() => setConfirmAccept(true)}><Check className="h-5 w-5" aria-hidden /> Confirm in app</button>
-            <button className="btn btn-outline btn-lg" onClick={() => setDecline(true)}><X className="h-5 w-5" aria-hidden /> Decline</button>
+            <button className="btn pri lg" onClick={() => setScan((s) => !s)}><ScanLine className="h-5 w-5" aria-hidden /> Scan to accept</button>
+            <button className="btn pri lg" onClick={() => setConfirmAccept(true)}><Check className="h-5 w-5" aria-hidden /> Confirm in app</button>
+            <button className="btn lg" onClick={() => setDecline(true)}><X className="h-5 w-5" aria-hidden /> Decline</button>
           </div>
           {scan && (
             <ScanInput
@@ -54,10 +54,10 @@ export function TransferActions({ transferId, unitCode, canAcknowledge, canRevie
 
       {(canReview || canFlag || canCancel) && (
         <div className="flex flex-wrap gap-2">
-          {canReview && <button className="btn btn-primary" onClick={() => setReview("approved")}><Check className="h-4 w-4" aria-hidden /> Approve</button>}
-          {canReview && <button className="btn btn-outline" onClick={() => setReview("rejected")}><X className="h-4 w-4" aria-hidden /> Reject</button>}
-          {canFlag && <button className="btn btn-outline" onClick={() => setReview("flagged")}><Flag className="h-4 w-4" aria-hidden /> Flag</button>}
-          {canCancel && <button className="btn btn-outline" onClick={() => setCancel(true)}><Ban className="h-4 w-4" aria-hidden /> Cancel transfer</button>}
+          {canReview && <button className="btn pri" onClick={() => setReview("approved")}><Check className="h-4 w-4" aria-hidden /> Approve</button>}
+          {canReview && <button className="btn" onClick={() => setReview("rejected")}><X className="h-4 w-4" aria-hidden /> Reject</button>}
+          {canFlag && <button className="btn" onClick={() => setReview("flagged")}><Flag className="h-4 w-4" aria-hidden /> Flag</button>}
+          {canCancel && <button className="btn" onClick={() => setCancel(true)}><Ban className="h-4 w-4" aria-hidden /> Cancel transfer</button>}
         </div>
       )}
 
@@ -67,20 +67,20 @@ export function TransferActions({ transferId, unitCode, canAcknowledge, canRevie
       </ConfirmDialog>
 
       <Dialog open={decline} onClose={() => setDecline(false)} title="Decline transfer"
-        footer={<><button className="btn btn-outline" onClick={() => setDecline(false)}>Back</button><button className="btn btn-danger" disabled={busy} onClick={() => call("acknowledge_transfer", { p_transfer: transferId, p_accept: false, p_scanned_code: null, p_comment: comment }, "Transfer declined.")}>Decline</button></>}>
+        footer={<><button className="btn" onClick={() => setDecline(false)}>Back</button><button className="btn danger" disabled={busy} onClick={() => call("acknowledge_transfer", { p_transfer: transferId, p_accept: false, p_scanned_code: null, p_comment: comment }, "Transfer declined.")}>Decline</button></>}>
         <label htmlFor="dc" className="label">Reason</label>
-        <textarea id="dc" className="input min-h-[72px]" value={comment} onChange={(e) => setComment(e.target.value)} />
+        <textarea id="dc" className="inp min-h-[72px]" value={comment} onChange={(e) => setComment(e.target.value)} />
       </Dialog>
 
       <Dialog open={!!review} onClose={() => setReview(null)} title={review === "approved" ? "Approve transfer" : review === "rejected" ? "Reject transfer" : "Flag transfer"}
-        footer={<><button className="btn btn-outline" onClick={() => setReview(null)}>Back</button>
-          <button className={`btn ${review === "approved" ? "btn-primary" : "btn-danger"}`} disabled={busy || (review !== "approved" && comment.trim().length < 3)}
+        footer={<><button className="btn" onClick={() => setReview(null)}>Back</button>
+          <button className={`btn ${review === "approved" ? "pri" : "danger"}`} disabled={busy || (review !== "approved" && comment.trim().length < 3)}
             onClick={() => call("review_transfer", { p_transfer: transferId, p_decision: review, p_comment: comment || null }, review === "approved" ? "Transfer approved." : review === "rejected" ? "Transfer rejected. Custody restored to the original holder." : "Transfer flagged for Admin & Inventory.")}>
             {review === "approved" ? "Approve" : review === "rejected" ? "Reject" : "Flag"}
           </button></>}>
         <p className="mb-3 text-sm">{review === "rejected" ? "Rejecting returns custody to the original holder." : review === "flagged" ? "Flagging alerts Admins and Inventory Managers for follow-up without changing custody." : "Confirms the handoff is acceptable."}</p>
         <label htmlFor="rc" className="label">Comment {review !== "approved" && <span className="text-red-700">*</span>}</label>
-        <textarea id="rc" className="input min-h-[72px]" value={comment} onChange={(e) => setComment(e.target.value)} />
+        <textarea id="rc" className="inp min-h-[72px]" value={comment} onChange={(e) => setComment(e.target.value)} />
       </Dialog>
 
       <ConfirmDialog open={cancel} onClose={() => setCancel(false)} busy={busy} tone="danger" title="Cancel transfer?" confirmLabel="Cancel transfer"

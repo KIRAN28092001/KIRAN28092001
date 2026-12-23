@@ -41,17 +41,17 @@ export function ProjectLifecycle({ project, isAdmin, canComplete }: { project: R
   return (
     <>
       {project.status !== "completed" && canComplete && (
-        <button className="btn btn-outline" onClick={() => setConfirm("complete")}><CheckCircle2 className="h-4 w-4" aria-hidden /> Mark complete</button>
+        <button className="btn" onClick={() => setConfirm("complete")}><CheckCircle2 className="h-4 w-4" aria-hidden /> Mark complete</button>
       )}
       {isAdmin && (
-        <button className="btn btn-outline text-red-700 dark:text-red-400" onClick={() => setConfirm("delete")}><Trash2 className="h-4 w-4" aria-hidden /> Delete</button>
+        <button className="btn text-red-700 dark:text-red-400" onClick={() => setConfirm("delete")}><Trash2 className="h-4 w-4" aria-hidden /> Delete</button>
       )}
 
       <Dialog
         open={confirm === "complete"}
         onClose={() => setConfirm(null)}
         title={`Mark ${project.name} complete?`}
-        footer={<><button className="btn btn-outline" onClick={() => setConfirm(null)} disabled={busy}>Cancel</button><button className="btn btn-primary" onClick={complete} disabled={busy}>{busy ? "Completing…" : "Mark complete"}</button></>}
+        footer={<><button className="btn" onClick={() => setConfirm(null)} disabled={busy}>Cancel</button><button className="btn pri" onClick={complete} disabled={busy}>{busy ? "Completing…" : "Mark complete"}</button></>}
       >
         <ul className="list-disc space-y-1 pl-5 text-sm">
           <li>The project becomes <strong>inactive</strong>: no new tool requests or assignments.</li>
@@ -60,7 +60,7 @@ export function ProjectLifecycle({ project, isAdmin, canComplete }: { project: R
           <li>Anyone still holding a tool from it is notified to return it, and you get the list.</li>
         </ul>
         <label htmlFor="pc-note" className="label mt-3">Closing note (optional)</label>
-        <input id="pc-note" className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Substantial completion, handover done" />
+        <input id="pc-note" className="inp" value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Substantial completion, handover done" />
       </Dialog>
 
       <ConfirmDialog open={confirm === "delete"} onClose={() => setConfirm(null)} onConfirm={remove} busy={busy} tone="danger" title={`Delete ${project.name}?`} confirmLabel="Delete project">
@@ -107,8 +107,8 @@ export function OutstandingActions({ projectId, projectName, rows }: { projectId
   }
   return (
     <div className="flex flex-wrap gap-2">
-      <button className="btn btn-primary btn-sm" onClick={remind} disabled={busy}><Send className="h-4 w-4" aria-hidden /> Send return reminder</button>
-      <button className="btn btn-outline btn-sm" onClick={csv}><Download className="h-4 w-4" aria-hidden /> Download list (CSV)</button>
+      <button className="btn pri sm" onClick={remind} disabled={busy}><Send className="h-4 w-4" aria-hidden /> Send return reminder</button>
+      <button className="btn sm" onClick={csv}><Download className="h-4 w-4" aria-hidden /> Download list (CSV)</button>
     </div>
   );
 }

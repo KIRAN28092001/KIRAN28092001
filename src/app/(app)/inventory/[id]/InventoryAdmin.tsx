@@ -58,12 +58,12 @@ export function InventoryAdmin({ toolId, archived, isAdmin, parentCode, nextUnit
 
   return (
     <div className="flex flex-wrap gap-2">
-      <button className="btn btn-primary btn-sm" onClick={() => setAdd(true)}><Plus className="h-4 w-4" aria-hidden /> Add units</button>
-      <button className="btn btn-outline btn-sm" onClick={() => setArchive(true)}><Archive className="h-4 w-4" aria-hidden /> {archived ? "Restore" : "Archive"}</button>
-      {isAdmin && <button className="btn btn-outline btn-sm text-red-700" onClick={() => setDel(true)}><Trash2 className="h-4 w-4" aria-hidden /> Delete</button>}
-      <Dialog open={add} onClose={() => setAdd(false)} title="Add units" size="lg" footer={<><button className="btn btn-outline" onClick={() => setAdd(false)}>Cancel</button><button className="btn btn-primary" onClick={addUnits} disabled={busy}>Add & generate barcodes</button></>}>
+      <button className="btn pri sm" onClick={() => setAdd(true)}><Plus className="h-4 w-4" aria-hidden /> Add units</button>
+      <button className="btn sm" onClick={() => setArchive(true)}><Archive className="h-4 w-4" aria-hidden /> {archived ? "Restore" : "Archive"}</button>
+      {isAdmin && <button className="btn sm text-red-700" onClick={() => setDel(true)}><Trash2 className="h-4 w-4" aria-hidden /> Delete</button>}
+      <Dialog open={add} onClose={() => setAdd(false)} title="Add units" size="lg" footer={<><button className="btn" onClick={() => setAdd(false)}>Cancel</button><button className="btn pri" onClick={addUnits} disabled={busy}>Add & generate barcodes</button></>}>
         <label htmlFor="add-n" className="label">How many new units?</label>
-        <input id="add-n" type="number" min={1} max={100} className="input" value={count} onChange={(e) => setCount(e.target.value)} />
+        <input id="add-n" type="number" min={1} max={100} className="inp" value={count} onChange={(e) => setCount(e.target.value)} />
         <p className="help">Units are numbered after the highest existing unit; codes are never reused.</p>
         <h3 className="mb-2 mt-4 text-sm font-extrabold">Serial numbers &amp; warranty (optional)</h3>
         <UnitSerialRows rows={rows} onChange={setRows} codePrefix={parentCode} startNumber={nextUnit} defaultPurchase={purchaseDate ?? ""} errors={rowErrors} />

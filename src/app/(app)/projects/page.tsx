@@ -43,7 +43,7 @@ export default async function ProjectsPage() {
             const crew = memberRows.filter((m) => m.project_id === p.id && m.member_role === "member").length;
             return (
               <li key={p.id}>
-                <Link href={`/projects/${p.id}`} className={`card card-pad block h-full transition hover:border-brand-yellow ${p.status === "completed" ? "opacity-75" : ""}`}>
+                <Link href={`/projects/${p.id}`} className={`card card-b block h-full transition hover:border-brand-yellow ${p.status === "completed" ? "opacity-75" : ""}`}>
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <div className="text-xs font-bold uppercase tracking-wide text-zinc-500">{p.code}</div>

@@ -9,7 +9,7 @@ export function SerialScanButton({ onScan, label = "Scan serial" }: { onScan: (c
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" className="btn btn-outline shrink-0 px-3" onClick={() => setOpen(true)} aria-label={label} title={label}>
+      <button type="button" className="btn shrink-0 px-3" onClick={() => setOpen(true)} aria-label={label} title={label}>
         <ScanBarcode className="h-5 w-5" aria-hidden />
       </button>
       <Dialog open={open} onClose={() => setOpen(false)} title="Scan manufacturer serial barcode">

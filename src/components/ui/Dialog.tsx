@@ -19,19 +19,20 @@ export function Dialog({ open, onClose, title, children, footer, size = "md" }: 
         onClose();
       }}
       aria-labelledby="dialog-title"
-      className={`w-[calc(100%-2rem)] ${size === "lg" ? "max-w-2xl" : "max-w-lg"} rounded-2xl border border-zinc-200 bg-white p-0 text-zinc-900 shadow-panel backdrop:bg-black/60 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100`}
+      className={`modal${size === "lg" ? " wide" : ""}`}
+      style={{ width: "calc(100% - 32px)" }}
     >
       {open && (
-        <div className="flex max-h-[85vh] flex-col">
-          <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-4 dark:border-zinc-800">
-            <h2 id="dialog-title" className="text-lg font-bold">{title}</h2>
-            <button type="button" onClick={onClose} className="btn btn-ghost btn-sm" aria-label="Close dialog">
-              <X className="h-5 w-5" aria-hidden />
+        <>
+          <div className="mhd">
+            <h2 id="dialog-title" className="mh">{title}</h2>
+            <button type="button" onClick={onClose} className="iconbtn" aria-label="Close dialog">
+              <X className="i" aria-hidden />
             </button>
           </div>
-          <div className="overflow-y-auto px-5 py-4">{children}</div>
-          {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-zinc-200 px-5 py-4 dark:border-zinc-800">{footer}</div>}
-        </div>
+          <div className="mb">{children}</div>
+          {footer && <div className="mf">{footer}</div>}
+        </>
       )}
     </dialog>
   );
@@ -63,16 +64,16 @@ export function ConfirmDialog({
       title={title}
       footer={
         <>
-          <button type="button" className="btn btn-outline" onClick={onClose} disabled={busy}>
+          <button type="button" className="btn" onClick={onClose} disabled={busy}>
             Cancel
           </button>
-          <button type="button" className={`btn ${tone === "danger" ? "btn-danger" : "btn-primary"}`} onClick={onConfirm} disabled={busy} aria-busy={busy}>
-            {busy ? "Working…" : confirmLabel}
+          <button type="button" className={`btn ${tone === "danger" ? "danger" : "pri"}`} onClick={onConfirm} disabled={busy} aria-busy={busy}>
+            {busy ? "Working..." : confirmLabel}
           </button>
         </>
       }
     >
-      <div className="text-sm leading-relaxed">{children}</div>
+      <div>{children}</div>
     </Dialog>
   );
 }

@@ -48,23 +48,23 @@ export function NewToolRequestActions({ req, canReview, canCancel, tools }: { re
     <>
       <div className="flex flex-wrap gap-2">
         {nexts.map((n) => (
-          <button key={n} className={`btn btn-sm ${n === "approved" || n === "received" ? "btn-primary" : "btn-outline"}`} onClick={() => setAction(n)}>{LABEL[n]}</button>
+          <button key={n} className={`btn sm ${n === "approved" || n === "received" ? "pri" : ""}`} onClick={() => setAction(n)}>{LABEL[n]}</button>
         ))}
       </div>
       <Dialog
         open={!!action}
         onClose={() => setAction(null)}
         title={action ? `${LABEL[action]} · ${req.request_number}` : ""}
-        footer={<><button className="btn btn-outline" onClick={() => setAction(null)}>Back</button><button className={`btn ${action === "rejected" || action === "cancelled" ? "btn-danger" : "btn-primary"}`} disabled={busy} onClick={submit}>{action ? LABEL[action] : ""}</button></>}
+        footer={<><button className="btn" onClick={() => setAction(null)}>Back</button><button className={`btn ${action === "rejected" || action === "cancelled" ? "danger" : "pri"}`} disabled={busy} onClick={submit}>{action ? LABEL[action] : ""}</button></>}
       >
         <div className="space-y-3">
           <p className="text-sm"><strong>{req.quantity}× {req.tool_name}</strong>{req.model_number ? ` (${req.model_number})` : ""} for {req.project?.name}</p>
           {action === "received" && (
             <div className="space-y-2 rounded-xl bg-zinc-100 p-3 dark:bg-zinc-800">
               <p className="text-sm">Add the new tool to inventory first so it gets barcodes, then link it here. The requester is told it&apos;s ready to request.</p>
-              <Link href={addHref} className="btn btn-outline btn-sm" target="_blank">Add to inventory (opens new tab)</Link>
+              <Link href={addHref} className="btn sm" target="_blank">Add to inventory (opens new tab)</Link>
               <label htmlFor={`nt-tool-${req.id}`} className="label">Linked catalog tool (optional)</label>
-              <select id={`nt-tool-${req.id}`} className="input" value={tool} onChange={(e) => setTool(e.target.value)}>
+              <select id={`nt-tool-${req.id}`} className="sel" value={tool} onChange={(e) => setTool(e.target.value)}>
                 <option value="">None</option>
                 {tools.map((t) => <option key={t.id} value={t.id}>{t.parent_code} · {t.name}</option>)}
               </select>
@@ -72,7 +72,7 @@ export function NewToolRequestActions({ req, canReview, canCancel, tools }: { re
           )}
           <div>
             <label htmlFor={`nt-c-${req.id}`} className="label">Comment {action === "rejected" ? <span className="text-red-700">*</span> : "(optional)"}</label>
-            <textarea id={`nt-c-${req.id}`} className="input min-h-[72px]" value={comment} onChange={(e) => setComment(e.target.value)} placeholder={action === "ordered" ? "e.g. Ordered from Hilti, ETA Dec 4" : ""} />
+            <textarea id={`nt-c-${req.id}`} className="inp min-h-[72px]" value={comment} onChange={(e) => setComment(e.target.value)} placeholder={action === "ordered" ? "e.g. Ordered from Hilti, ETA Dec 4" : ""} />
           </div>
         </div>
       </Dialog>

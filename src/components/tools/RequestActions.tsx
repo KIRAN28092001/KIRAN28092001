@@ -34,10 +34,10 @@ export function DecisionButtons({ requestId, requestNumber, toolName, requester,
   return (
     <>
       <div className="flex gap-2">
-        <button className={`btn btn-primary ${compact ? "btn-sm" : ""}`} onClick={() => { setMode("approve"); setErr(null); }}>
+        <button className={`btn pri ${compact ? "sm" : ""}`} onClick={() => { setMode("approve"); setErr(null); }}>
           <Check className="h-4 w-4" aria-hidden /> Approve
         </button>
-        <button className={`btn btn-outline ${compact ? "btn-sm" : ""}`} onClick={() => { setMode("reject"); setErr(null); }}>
+        <button className={`btn ${compact ? "sm" : ""}`} onClick={() => { setMode("reject"); setErr(null); }}>
           <X className="h-4 w-4" aria-hidden /> Reject
         </button>
       </div>
@@ -47,8 +47,8 @@ export function DecisionButtons({ requestId, requestNumber, toolName, requester,
         title={mode === "approve" ? `Approve ${requestNumber}?` : `Reject ${requestNumber}?`}
         footer={
           <>
-            <button className="btn btn-outline" onClick={() => setMode(null)} disabled={busy}>Cancel</button>
-            <button className={`btn ${mode === "reject" ? "btn-danger" : "btn-primary"}`} onClick={decide} disabled={busy}>
+            <button className="btn" onClick={() => setMode(null)} disabled={busy}>Cancel</button>
+            <button className={`btn ${mode === "reject" ? "danger" : "pri"}`} onClick={decide} disabled={busy}>
               {busy ? "Saving…" : mode === "approve" ? "Approve & reserve" : "Reject request"}
             </button>
           </>
@@ -59,7 +59,7 @@ export function DecisionButtons({ requestId, requestNumber, toolName, requester,
           {mode === "approve" ? "One available unit will be reserved for collection and the employee notified." : "The held unit returns to stock and the employee is notified."}
         </p>
         <label htmlFor={`c-${requestId}`} className="label">Comment {mode === "reject" ? <span className="text-red-700">*</span> : "(optional)"}</label>
-        <textarea id={`c-${requestId}`} className="input min-h-[80px]" value={comment} onChange={(e) => setComment(e.target.value)} aria-invalid={!!err} />
+        <textarea id={`c-${requestId}`} className="inp min-h-[80px]" value={comment} onChange={(e) => setComment(e.target.value)} aria-invalid={!!err} />
         {err && <p className="field-error">{err}</p>}
       </Dialog>
     </>
@@ -82,7 +82,7 @@ export function CancelRequestButton({ requestId, requestNumber }: { requestId: s
   }
   return (
     <>
-      <button className="btn btn-outline" onClick={() => setOpen(true)}><Ban className="h-4 w-4" aria-hidden /> Cancel request</button>
+      <button className="btn" onClick={() => setOpen(true)}><Ban className="h-4 w-4" aria-hidden /> Cancel request</button>
       <ConfirmDialog open={open} onClose={() => setOpen(false)} onConfirm={cancel} busy={busy} title={`Cancel ${requestNumber}?`} confirmLabel="Cancel request" tone="danger">
         Any reserved unit will go back to stock for the next person in the queue.
       </ConfirmDialog>

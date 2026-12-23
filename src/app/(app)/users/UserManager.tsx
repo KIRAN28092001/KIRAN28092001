@@ -109,12 +109,12 @@ export function UserManager({ meId, users, members, projects, holding, invitatio
   }
 
   const field = (k: string, label: string, type = "text", extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
-    <div><label htmlFor={`u-${k}`} className="label">{label}</label><input id={`u-${k}`} type={type} className="input" value={String(form[k] ?? "")} onChange={set(k)} {...extra} /></div>
+    <div><label htmlFor={`u-${k}`} className="label">{label}</label><input id={`u-${k}`} type={type} className="inp" value={String(form[k] ?? "")} onChange={set(k)} {...extra} /></div>
   );
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Users & Roles" subtitle={`${users.filter((u) => u.approval_status === "approved").length} active accounts · ${approvals.filter((u) => u.approval_status === "pending_approval").length} awaiting approval · ${pending.length} pending invitation${pending.length === 1 ? "" : "s"}`} actions={<button className="btn btn-primary" onClick={openCreate}><UserPlus className="h-5 w-5" aria-hidden /> Invite user</button>} />
+      <PageHeader title="Users and roles" subtitle={`${users.filter((u) => u.approval_status === "approved").length} active accounts · ${approvals.filter((u) => u.approval_status === "pending_approval").length} awaiting approval · ${pending.length} pending invitation${pending.length === 1 ? "" : "s"}`} actions={<button className="btn pri" onClick={openCreate}><UserPlus className="h-5 w-5" aria-hidden /> Invite user</button>} />
 
       {approvals.length > 0 && (
         <section className="card border-2 border-amber-400" aria-labelledby="appr-h">
@@ -122,7 +122,7 @@ export function UserManager({ meId, users, members, projects, holding, invitatio
             <UserCheck className="h-5 w-5" aria-hidden /> Registrations awaiting approval ({approvals.filter((u) => u.approval_status === "pending_approval").length})
           </h2>
           <div className="overflow-x-auto">
-            <table className="table">
+            <table className="t">
               <thead><tr><th scope="col">Person</th><th scope="col">Source</th><th scope="col">E-mail verified</th><th scope="col">Status</th><th scope="col">Note</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
               <tbody>
                 {approvals.map((u) => (
@@ -133,8 +133,8 @@ export function UserManager({ meId, users, members, projects, holding, invitatio
                     <td>{u.approval_status === "pending_approval" ? <Badge tone="yellow">Awaiting approval</Badge> : u.approval_status === "rejected" ? <Badge tone="red">Rejected</Badge> : <Badge tone="gray">Awaiting e-mail code</Badge>}</td>
                     <td className="max-w-[220px] text-xs">{u.requested_note ?? u.rejection_reason ?? "-"}</td>
                     <td className="whitespace-nowrap">
-                      <button className="btn btn-primary btn-sm" disabled={busy || !u.email_verified_at} onClick={() => openDecision(u, true)} title={u.email_verified_at ? "Approve" : "They must verify their e-mail first"}><Check className="h-4 w-4" aria-hidden /> Approve</button>{" "}
-                      {u.approval_status !== "rejected" && <button className="btn btn-outline btn-sm" disabled={busy} onClick={() => openDecision(u, false)}><X className="h-4 w-4" aria-hidden /> Reject</button>}
+                      <button className="btn pri sm" disabled={busy || !u.email_verified_at} onClick={() => openDecision(u, true)} title={u.email_verified_at ? "Approve" : "They must verify their e-mail first"}><Check className="h-4 w-4" aria-hidden /> Approve</button>{" "}
+                      {u.approval_status !== "rejected" && <button className="btn sm" disabled={busy} onClick={() => openDecision(u, false)}><X className="h-4 w-4" aria-hidden /> Reject</button>}
                     </td>
                   </tr>
                 ))}
@@ -148,7 +148,7 @@ export function UserManager({ meId, users, members, projects, holding, invitatio
         <section className="card" aria-labelledby="inv-h">
           <h2 id="inv-h" className="flex items-center gap-2 border-b border-zinc-200 px-4 py-3 text-base font-extrabold dark:border-zinc-800"><Mail className="h-5 w-5" aria-hidden /> Invitations</h2>
           <div className="overflow-x-auto">
-            <table className="table">
+            <table className="t">
               <thead><tr><th scope="col">Invitee</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Sent</th><th scope="col">Invited by</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
               <tbody>
                 {invitations.slice(0, 25).map((i) => (
@@ -161,8 +161,8 @@ export function UserManager({ meId, users, members, projects, holding, invitatio
                     <td className="whitespace-nowrap">
                       {i.status === "pending" && (
                         <>
-                          <button className="btn btn-ghost btn-sm" disabled={busy} onClick={() => invitationAction(i, "PATCH")} aria-label={`Resend invitation to ${i.email}`} title="Resend"><RefreshCw className="h-4 w-4" /></button>
-                          <button className="btn btn-ghost btn-sm text-red-700" disabled={busy} onClick={() => setRevoking(i)} aria-label={`Revoke invitation for ${i.email}`} title="Revoke"><XCircle className="h-4 w-4" /></button>
+                          <button className="btn ghost sm" disabled={busy} onClick={() => invitationAction(i, "PATCH")} aria-label={`Resend invitation to ${i.email}`} title="Resend"><RefreshCw className="h-4 w-4" /></button>
+                          <button className="btn ghost sm text-red-700" disabled={busy} onClick={() => setRevoking(i)} aria-label={`Revoke invitation for ${i.email}`} title="Revoke"><XCircle className="h-4 w-4" /></button>
                         </>
                       )}
                     </td>
@@ -173,20 +173,20 @@ export function UserManager({ meId, users, members, projects, holding, invitatio
           </div>
         </section>
       )}
-      <div className="card card-pad flex flex-col gap-2 sm:flex-row">
+      <div className="card card-b flex flex-col gap-2 sm:flex-row">
         <div className="relative flex-1">
           <label htmlFor="u-q" className="sr-only">Search users</label>
           <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-500" aria-hidden />
-          <input id="u-q" className="input pl-10" placeholder="Name, e-mail, employee ID…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input id="u-q" className="inp pl-10" placeholder="Name, e-mail, employee ID…" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
         <label htmlFor="u-role" className="sr-only">Role</label>
-        <select id="u-role" className="input sm:w-56" value={role} onChange={(e) => setRole(e.target.value)}>
+        <select id="u-role" className="sel sm:w-56" value={role} onChange={(e) => setRole(e.target.value)}>
           <option value="all">All roles</option>
           {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
         </select>
       </div>
       <div className="card overflow-x-auto">
-        <table className="table">
+        <table className="t">
           <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Employee ID</th><th scope="col">Projects</th><th scope="col">Holding</th><th scope="col">Status</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
           <tbody>
             {shown.map((u) => (
@@ -198,8 +198,8 @@ export function UserManager({ meId, users, members, projects, holding, invitatio
                 <td className="tabular-nums">{holding[u.id] ?? 0}</td>
                 <td>{u.is_active ? <Badge tone="green">Active</Badge> : <Badge tone="gray">Inactive</Badge>}</td>
                 <td className="whitespace-nowrap">
-                  <button className="btn btn-ghost btn-sm" onClick={() => openEdit(u)} aria-label={`Edit ${u.full_name}`}><Pencil className="h-4 w-4" /></button>
-                  <button className="btn btn-ghost btn-sm" onClick={() => sendReset(u)} aria-label={`Send password reset to ${u.full_name}`} title="Send password reset"><KeyRound className="h-4 w-4" /></button>
+                  <button className="btn ghost sm" onClick={() => openEdit(u)} aria-label={`Edit ${u.full_name}`}><Pencil className="h-4 w-4" /></button>
+                  <button className="btn ghost sm" onClick={() => sendReset(u)} aria-label={`Send password reset to ${u.full_name}`} title="Send password reset"><KeyRound className="h-4 w-4" /></button>
                 </td>
               </tr>
             ))}
@@ -207,11 +207,11 @@ export function UserManager({ meId, users, members, projects, holding, invitatio
         </table>
       </div>
 
-      <Dialog open={!!edit} onClose={() => setEdit(null)} title={`Edit ${edit?.full_name ?? ""}`} footer={<><button className="btn btn-outline" onClick={() => setEdit(null)}>Cancel</button><button className="btn btn-primary" onClick={saveEdit} disabled={busy}>Save</button></>}>
+      <Dialog open={!!edit} onClose={() => setEdit(null)} title={`Edit ${edit?.full_name ?? ""}`} footer={<><button className="btn" onClick={() => setEdit(null)}>Cancel</button><button className="btn pri" onClick={saveEdit} disabled={busy}>Save</button></>}>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="sm:col-span-2">{field("full_name", "Full name")}</div>
           <div><label htmlFor="u-role-e" className="label">Role</label>
-            <select id="u-role-e" className="input" value={String(form.role)} onChange={set("role")} disabled={edit?.id === meId}>
+            <select id="u-role-e" className="sel" value={String(form.role)} onChange={set("role")} disabled={edit?.id === meId}>
               {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
             </select></div>
           {field("employee_code", "Employee ID (badge)")}
@@ -223,13 +223,13 @@ export function UserManager({ meId, users, members, projects, holding, invitatio
         </div>
       </Dialog>
 
-      <Dialog open={create} onClose={() => setCreate(false)} title="Invite user" size="lg" footer={<><button className="btn btn-outline" onClick={() => setCreate(false)}>Cancel</button><button className="btn btn-primary" onClick={saveCreate} disabled={busy}>{busy ? "Sending…" : "Send invitation"}</button></>}>
+      <Dialog open={create} onClose={() => setCreate(false)} title="Invite user" size="lg" footer={<><button className="btn" onClick={() => setCreate(false)}>Cancel</button><button className="btn pri" onClick={saveCreate} disabled={busy}>{busy ? "Sending…" : "Send invitation"}</button></>}>
         <p className="mb-3 text-sm text-zinc-600 dark:text-zinc-400">The person receives an e-mail with a verification code. After entering it and setting a password, their account appears under “Registrations awaiting approval” for a final approval.</p>
         <div className="grid gap-3 sm:grid-cols-2">
           {field("full_name", "Full name *")}
           {field("email", "Work e-mail *", "email", { autoComplete: "off" })}
           <div><label htmlFor="u-role-c" className="label">Role *</label>
-            <select id="u-role-c" className="input" value={String(form.role)} onChange={set("role")}>
+            <select id="u-role-c" className="sel" value={String(form.role)} onChange={set("role")}>
               {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
             </select></div>
           {field("employee_code", "Employee ID (badge)")}
@@ -255,16 +255,16 @@ export function UserManager({ meId, users, members, projects, holding, invitatio
         onClose={() => setDeciding(null)}
         title={deciding?.approve ? `Approve ${deciding?.user.full_name}` : `Reject ${deciding?.user.full_name ?? ""}`}
         size="lg"
-        footer={<><button className="btn btn-outline" onClick={() => setDeciding(null)}>Cancel</button><button className={`btn ${deciding?.approve ? "btn-primary" : "btn-danger"}`} disabled={busy} onClick={submitDecision}>{deciding?.approve ? "Approve & activate" : "Reject registration"}</button></>}
+        footer={<><button className="btn" onClick={() => setDeciding(null)}>Cancel</button><button className={`btn ${deciding?.approve ? "pri" : "danger"}`} disabled={busy} onClick={submitDecision}>{deciding?.approve ? "Approve & activate" : "Reject registration"}</button></>}
       >
         {deciding?.approve ? (
           <div className="grid gap-3 sm:grid-cols-2">
             <p className="text-sm sm:col-span-2">Confirm their role and projects. They&apos;ll be e-mailed that they can sign in.</p>
             <div><label htmlFor="ap-role" className="label">Role</label>
-              <select id="ap-role" className="input" value={decision.role} onChange={(e) => setDecision((d) => ({ ...d, role: e.target.value }))}>
+              <select id="ap-role" className="sel" value={decision.role} onChange={(e) => setDecision((d) => ({ ...d, role: e.target.value }))}>
                 {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
               </select></div>
-            <div><label htmlFor="ap-code" className="label">Employee ID (badge)</label><input id="ap-code" className="input font-mono uppercase" value={decision.code} onChange={(e) => setDecision((d) => ({ ...d, code: e.target.value.toUpperCase() }))} /></div>
+            <div><label htmlFor="ap-code" className="label">Employee ID (badge)</label><input id="ap-code" className="inp font-mono uppercase" value={decision.code} onChange={(e) => setDecision((d) => ({ ...d, code: e.target.value.toUpperCase() }))} /></div>
             <fieldset className="sm:col-span-2">
               <legend className="label">Projects</legend>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -282,7 +282,7 @@ export function UserManager({ meId, users, members, projects, holding, invitatio
         ) : (
           <div>
             <label htmlFor="rj-reason" className="label">Reason (sent to the person) *</label>
-            <textarea id="rj-reason" className="input min-h-[80px]" value={decision.reason} onChange={(e) => setDecision((d) => ({ ...d, reason: e.target.value }))} />
+            <textarea id="rj-reason" className="inp min-h-[80px]" value={decision.reason} onChange={(e) => setDecision((d) => ({ ...d, reason: e.target.value }))} />
           </div>
         )}
       </Dialog>

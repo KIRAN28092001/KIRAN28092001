@@ -1,162 +1,266 @@
 "use client";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { LogOut, Menu, X } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Bell, ChevronRight, Menu, Search, X } from "lucide-react";
 import { navFor } from "@/lib/nav";
-import { ROLE_LABEL, cn } from "@/lib/utils";
-import type { Profile } from "@/lib/types";
+import { ROLE_LABEL, timeAgo } from "@/lib/utils";
+import { createClient } from "@/lib/supabase/client";
+import { installLinkHandler, locationRendered, wrapRouter } from "@/lib/motion";
+import { useToast } from "@/components/ui/Toast";
+import type { NotificationRow, Profile } from "@/lib/types";
 import { ICONS } from "./icons";
-import { Wordmark } from "./Logo";
-import { ThemeToggle } from "./ThemeToggle";
-import { NotificationBell } from "./NotificationBell";
 
-export function AppShell({ profile, unread, children }: { profile: Profile; unread: number; children: React.ReactNode }) {
+// Words used in the breadcrumb for the second part of a path.
+const SUB: Record<string, string> = { new: "New", import: "Import", print: "Print" };
+
+export function AppShell({ profile, unread: initialUnread, children }: { profile: Profile; unread: number; children: React.ReactNode }) {
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const toast = useToast();
   const items = navFor(profile.role);
-  const mobileItems = items.filter((i) => i.mobile);
+  const mobileItems = items.filter((i) => i.mobile).slice(0, 4);
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
-  const initials = profile.full_name.split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
+  const initials = profile.full_name.split(/\s+/).filter((w) => /[A-Za-z]/.test(w[0] ?? "")).map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "?";
 
-  const NavLinks = ({ onNavigate }: { onNavigate?: () => void }) => (
-    <ul className="space-y-1">
+  const [open, setOpen] = useState<"n" | "u" | "more" | null>(null);
+  const [search, setSearch] = useState("");
+  const [unread, setUnread] = useState(initialUnread);
+  const [notes, setNotes] = useState<NotificationRow[] | null>(null);
+  const bar = useRef<HTMLElement>(null);
+
+  // The app always uses the warm workshop theme; dark mode is for the sign-in pages only.
+  useEffect(() => { document.documentElement.classList.remove("dark"); }, []);
+
+  // Screen transitions: every navigation goes through lib/motion.
+  useEffect(() => {
+    wrapRouter(router as unknown as Parameters<typeof wrapRouter>[0]);
+    return installLinkHandler((href) => router.push(href));
+  }, [router]);
+  const search_ = searchParams.toString();
+  useEffect(() => {
+    locationRendered({ pathname, search: search_ ? `?${search_}` : "" });
+    setOpen(null);
+  }, [pathname, search_]);
+
+  // Notifications: live unread count, and the latest few for the bell.
+  useEffect(() => setUnread(initialUnread), [initialUnread]);
+  const loadNotes = useCallback(async () => {
+    const supabase = createClient();
+    const [{ data }, { count }] = await Promise.all([
+      supabase.from("notifications").select("id, type, title, body, link, is_read, created_at").eq("user_id", profile.id).order("created_at", { ascending: false }).limit(15),
+      supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", profile.id).eq("is_read", false),
+    ]);
+    setNotes((data ?? []) as NotificationRow[]);
+    setUnread(count ?? 0);
+  }, [profile.id]);
+  useEffect(() => {
+    const supabase = createClient();
+    const channel = supabase
+      .channel(`notifications:${profile.id}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${profile.id}` }, (payload: { new: NotificationRow }) => {
+        setUnread((n) => n + 1);
+        setNotes((cur) => (cur ? [payload.new, ...cur].slice(0, 15) : cur));
+        toast("info", payload.new.title);
+        router.refresh();
+      })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "notifications", filter: `user_id=eq.${profile.id}` }, () => { loadNotes(); })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [profile.id, toast, router, loadNotes]);
+  useEffect(() => { if (open === "n") loadNotes(); }, [open, loadNotes]);
+
+  // Menus close on Escape or a press outside them.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
+    const onDown = (e: PointerEvent) => {
+      if (open === "more") return;
+      if (!(e.target instanceof Element) || !e.target.closest(".top .rel")) setOpen(null);
+    };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onDown);
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("pointerdown", onDown); };
+  }, [open]);
+
+  const openNote = async (n: NotificationRow) => {
+    setOpen(null);
+    if (!n.is_read) {
+      await createClient().rpc("mark_notifications_read", { p_ids: [n.id] });
+      setNotes((cur) => cur?.map((x) => (x.id === n.id ? { ...x, is_read: true } : x)) ?? cur);
+      setUnread((c) => Math.max(0, c - 1));
+    }
+    if (n.link) router.push(n.link);
+  };
+  const markAll = async () => {
+    await createClient().rpc("mark_notifications_read", { p_ids: null });
+    setNotes((cur) => cur?.map((x) => ({ ...x, is_read: true })) ?? cur);
+    setUnread(0);
+    router.refresh();
+  };
+
+  // Breadcrumb from the path: the section, then the record or sub-screen.
+  const segs = pathname.split("/").filter(Boolean);
+  const section = items.find((i) => isActive(i.href)) ?? (segs[0] === "units" ? items.find((i) => i.href === "/inventory") : undefined);
+  const crumbs: [string, string?][] = [];
+  if (section) crumbs.push([section.label, section.href]);
+  if (segs.length > 1) crumbs.push([SUB[segs[segs.length - 1]] ?? (segs[0] === "units" ? "Tool unit" : "Details")]);
+  if (!crumbs.length) crumbs.push(["Tool Connected"]);
+
+  const NavList = ({ indicator }: { indicator: boolean }) => (
+    <nav className="nav" aria-label="Main navigation">
       {items.map((item) => {
         const Icon = ICONS[item.icon];
-        const active = isActive(item.href);
+        const on = isActive(item.href);
         return (
-          <li key={item.href}>
-            <Link
-              href={item.href}
-              onClick={onNavigate}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors",
-                active ? "bg-brand-yellow text-brand-charcoal" : "text-zinc-300 hover:bg-white/10 hover:text-white"
-              )}
-            >
-              <Icon className="h-5 w-5 shrink-0" aria-hidden />
-              {item.label}
-            </Link>
-          </li>
+          <Link key={item.href} href={item.href} className={on ? "on" : ""} title={item.label} aria-current={on ? "page" : undefined}>
+            {on && indicator && <i className="ind" aria-hidden="true" />}
+            <Icon className="i" aria-hidden />
+            <span>{item.label}</span>
+            {item.href === "/notifications" && unread > 0 && <span className="cnt">{unread > 99 ? "99+" : unread}</span>}
+          </Link>
         );
       })}
-    </ul>
+    </nav>
   );
 
   return (
-    <div className="min-h-screen">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[200] focus:rounded-lg focus:bg-brand-yellow focus:px-4 focus:py-2 focus:font-bold focus:text-black">
+    <div className="app">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[200] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold">
         Skip to content
       </a>
-
-      {/* Desktop sidebar */}
-      <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-brand-charcoal text-white lg:flex" aria-label="Main navigation">
-        <div className="border-b border-white/10 px-5 py-5 [&_.text-zinc-500]:text-zinc-400">
-          <Wordmark />
+      <aside className="side no-print">
+        <div className="brand">
+          <div className="logo" aria-hidden="true">TC</div>
+          <div><b>Tool Connected</b><span>Inventory and tracking</span></div>
         </div>
-        <nav className="flex-1 overflow-y-auto px-3 py-4">
-          <NavLinks />
-        </nav>
-        <div className="border-t border-white/10 p-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-yellow font-bold text-brand-charcoal" aria-hidden>{initials}</div>
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-bold">{profile.full_name}</div>
-              <div className="truncate text-xs text-zinc-400">{ROLE_LABEL[profile.role]}</div>
-            </div>
-            <form action="/auth/signout" method="post">
-              <button className="btn btn-sm px-2 text-zinc-300 hover:bg-white/10 hover:text-white" aria-label="Sign out">
-                <LogOut className="h-5 w-5" aria-hidden />
-              </button>
-            </form>
-          </div>
-        </div>
+        <NavList indicator />
+        <div className="side-foot">{ROLE_LABEL[profile.role]} workspace</div>
       </aside>
 
-      {/* Top bar */}
-      <header className="no-print sticky top-0 z-20 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90 lg:pl-64">
-        <div className="flex h-16 items-center justify-between gap-2 px-3 sm:px-6">
-          <div className="flex items-center gap-2 lg:hidden">
-            <button className="btn btn-ghost px-3" onClick={() => setMenuOpen(true)} aria-label="Open menu" aria-expanded={menuOpen}>
-              <Menu className="h-6 w-6" aria-hidden />
+      <div className="main">
+        <header className="top no-print" ref={bar}>
+          <div className="crumb">
+            {crumbs.map(([t, to], i) =>
+              i === crumbs.length - 1 ? (
+                <b key={i}>{t}</b>
+              ) : (
+                <span key={i} style={{ display: "contents" }}>
+                  <Link href={to || "/dashboard"} className="muted">{t}</Link>
+                  <ChevronRight className="i" aria-hidden />
+                </span>
+              )
+            )}
+          </div>
+          <form
+            className="search"
+            role="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (search.trim()) router.push(`/catalog?q=${encodeURIComponent(search.trim())}`);
+            }}
+          >
+            <Search className="i" aria-hidden />
+            <input placeholder="Search tools by name, code or brand" aria-label="Search tools" value={search} onChange={(e) => setSearch(e.target.value)} />
+          </form>
+          <div className="rel">
+            <button className="iconbtn" aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"} aria-expanded={open === "n"} onClick={() => setOpen(open === "n" ? null : "n")}>
+              <Bell className="i" aria-hidden />
+              {unread > 0 && <span className="dot" />}
             </button>
-            <Link href="/dashboard" aria-label="Tool Connected home">
-              <Wordmark />
-            </Link>
-          </div>
-          <div className="hidden text-sm font-semibold text-zinc-600 dark:text-zinc-400 lg:block">
-            {ROLE_LABEL[profile.role]} workspace
-          </div>
-          <div className="flex items-center gap-1">
-            <ThemeToggle />
-            <NotificationBell userId={profile.id} initialUnread={unread} />
-          </div>
-        </div>
-      </header>
-
-      {/* Mobile drawer */}
-      {menuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-          <div className="absolute inset-0 bg-black/60" onClick={() => setMenuOpen(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-[85%] max-w-xs flex-col bg-brand-charcoal text-white shadow-panel">
-            <div className="flex items-center justify-between border-b border-white/10 px-4 py-4 [&_.text-zinc-500]:text-zinc-400">
-              <Wordmark />
-              <button className="btn btn-sm px-2 text-white hover:bg-white/10" onClick={() => setMenuOpen(false)} aria-label="Close menu">
-                <X className="h-6 w-6" aria-hidden />
-              </button>
-            </div>
-            <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Main navigation">
-              <NavLinks onNavigate={() => setMenuOpen(false)} />
-            </nav>
-            <div className="border-t border-white/10 p-4">
-              <div className="mb-3 text-sm">
-                <div className="font-bold">{profile.full_name}</div>
-                <div className="text-xs text-zinc-400">{ROLE_LABEL[profile.role]}</div>
+            {open === "n" && (
+              <div className="notif">
+                <div className="card-h">
+                  <h2>Notifications</h2>
+                  {unread > 0 && <div className="acts"><button className="btn sm ghost" onClick={markAll}>Mark all read</button></div>}
+                </div>
+                {notes === null ? (
+                  <div className="loading"><span className="spin" aria-label="Loading" /></div>
+                ) : notes.length === 0 ? (
+                  <div className="empty">No notifications yet.</div>
+                ) : (
+                  <ul className="list">
+                    {notes.map((n) => (
+                      <li key={n.id} className={n.is_read ? "" : "unread"} onClick={() => openNote(n)} onKeyDown={(e) => e.key === "Enter" && openNote(n)} tabIndex={0} role="link">
+                        <div>
+                          <div className="t1" style={{ whiteSpace: "normal" }}>{n.title}</div>
+                          {n.body && <div className="t2">{n.body}</div>}
+                          <div className="t2">{timeAgo(n.created_at)}</div>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div className="notif-f">
+                  <Link href="/notifications" onClick={() => setOpen(null)}>See all{unread ? ` (${unread} unread)` : ""}</Link>
+                  <Link href="/settings" onClick={() => setOpen(null)}>Settings</Link>
+                </div>
               </div>
-              <form action="/auth/signout" method="post">
-                <button className="btn w-full border-2 border-white/20 text-white hover:bg-white/10">
-                  <LogOut className="h-5 w-5" aria-hidden /> Sign out
-                </button>
+            )}
+          </div>
+          <div className="rel">
+            <button className="avatar" style={{ border: 0, cursor: "pointer" }} aria-label="Account" aria-expanded={open === "u"} onClick={() => setOpen(open === "u" ? null : "u")}>
+              {initials}
+            </button>
+            {open === "u" && (
+              <div className="menu">
+                <div className="who">
+                  <b>{profile.full_name}</b>
+                  <div className="faint">{profile.email}</div>
+                  <div className="faint" style={{ marginTop: 4 }}>{ROLE_LABEL[profile.role]}</div>
+                </div>
+                <Link className="mi" href="/my-tools" onClick={() => setOpen(null)}>My tools</Link>
+                <Link className="mi" href="/settings" onClick={() => setOpen(null)}>Settings</Link>
+                <form action="/auth/signout" method="post">
+                  <button className="mi">Sign out</button>
+                </form>
+              </div>
+            )}
+          </div>
+        </header>
+        <main className="page" id="main">{children}</main>
+      </div>
+
+      <nav className="mbar no-print" aria-label="Quick navigation">
+        {mobileItems.map((item) => {
+          const Icon = ICONS[item.icon];
+          const on = isActive(item.href);
+          return (
+            <Link key={item.href} href={item.href} className={on ? "on" : ""} aria-current={on ? "page" : undefined}>
+              <Icon className="i" aria-hidden />
+              {item.label.length <= 9 ? item.label : item.label.split(" ")[0]}
+            </Link>
+          );
+        })}
+        <a href="#more" role="button" className={open === "more" ? "on" : ""} aria-expanded={open === "more"} onClick={(e) => { e.preventDefault(); setOpen(open === "more" ? null : "more"); }}>
+          <Menu className="i" aria-hidden />
+          More
+        </a>
+      </nav>
+
+      {open === "more" && (
+        <>
+          <div className="scrim" style={{ display: "block" }} onClick={() => setOpen(null)} />
+          <div className="drawer dark open" role="dialog" aria-modal="true" aria-label="Menu">
+            <div className="dh">
+              <div style={{ flex: 1 }}>
+                <b style={{ display: "block" }}>{profile.full_name}</b>
+                <span style={{ fontSize: 12, color: "var(--ink-text-3)" }}>{ROLE_LABEL[profile.role]}</span>
+              </div>
+              <button className="iconbtn" aria-label="Close menu" onClick={() => setOpen(null)}><X className="i" aria-hidden /></button>
+            </div>
+            <div className="db" style={{ padding: 0 }}>
+              <NavList indicator={false} />
+            </div>
+            <div className="df">
+              <form action="/auth/signout" method="post" style={{ width: "100%" }}>
+                <button className="btn" style={{ width: "100%", background: "transparent", color: "var(--ink-text)", borderColor: "var(--ink-line-2)" }}>Sign out</button>
               </form>
             </div>
           </div>
-        </div>
+        </>
       )}
-
-      <main id="main" className="px-3 pb-28 pt-5 sm:px-6 lg:pb-10 lg:pl-[calc(16rem+1.5rem)] print:p-0">
-        <div className="mx-auto max-w-7xl">{children}</div>
-      </main>
-
-      {/* Mobile bottom nav */}
-      <nav className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white pb-[env(safe-area-inset-bottom)] dark:border-zinc-800 dark:bg-zinc-950 lg:hidden" aria-label="Quick navigation">
-        <ul className="grid grid-cols-5">
-          {mobileItems.map((item) => {
-            const Icon = ICONS[item.icon];
-            const active = isActive(item.href);
-            return (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn("flex min-h-[64px] flex-col items-center justify-center gap-1 text-[11px] font-bold", active ? "text-amber-700 dark:text-brand-yellow" : "text-zinc-600 dark:text-zinc-400")}
-                >
-                  <span className={cn("rounded-full px-4 py-1", active && "bg-brand-yellow/25")}>
-                    <Icon className="h-6 w-6" aria-hidden />
-                  </span>
-                  {item.label === "Request Tool" ? "Request" : item.label}
-                </Link>
-              </li>
-            );
-          })}
-          <li>
-            <button onClick={() => setMenuOpen(true)} className="flex min-h-[64px] w-full flex-col items-center justify-center gap-1 text-[11px] font-bold text-zinc-600 dark:text-zinc-400" aria-label="More menu">
-              <span className="rounded-full px-4 py-1"><Menu className="h-6 w-6" aria-hidden /></span>
-              More
-            </button>
-          </li>
-        </ul>
-      </nav>
     </div>
   );
 }

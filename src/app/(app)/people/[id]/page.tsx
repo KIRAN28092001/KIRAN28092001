@@ -40,14 +40,14 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
         back={{ href: manage ? "/people" : "/my-tools", label: manage ? "People" : "My tools" }}
         title={p.full_name}
         subtitle={<>{ROLE_LABEL[p.role as Role]}{p.job_title ? ` · ${p.job_title}` : ""}{p.employee_code ? ` · Badge ${p.employee_code}` : ""}{!p.is_active ? " · INACTIVE" : ""}</>}
-        actions={manage && p.is_active ? <AssignToolButton person={{ id: p.id, name: p.full_name }} label="Assign a tool" className="btn btn-primary" /> : undefined}
+        actions={manage && p.is_active ? <AssignToolButton person={{ id: p.id, name: p.full_name }} label="Assign a tool" className="btn pri" /> : undefined}
       />
       <div className="flex flex-wrap gap-4 text-sm">
         <a href={`mailto:${p.email}`} className="link flex items-center gap-1"><Mail className="h-4 w-4" aria-hidden /> {p.email}</a>
         {p.phone && <a href={`tel:${p.phone}`} className="link flex items-center gap-1"><Phone className="h-4 w-4" aria-hidden /> {p.phone}</a>}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid g4 k3">
         <StatCard label="Tools held now" value={active.length} icon={PackageCheck} accent="blue" />
         <StatCard label="Overdue" value={overdue} icon={AlertTriangle} accent={overdue ? "red" : "default"} />
         <StatCard label="Projects" value={projects.filter((x) => x.status !== "completed").length} icon={Building2} hint={projects.filter((x) => x.status !== "completed").map((x) => x.name).join(", ") || "None"} />
@@ -78,7 +78,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
                         <ConditionBadge condition={a.condition} />
                         {a.unit_status === "in_transfer" && <Badge tone="orange">In transfer</Badge>}
                         {manage && a.unit_status === "checked_out" && (
-                          <Link href={`/scanner?mode=return&code=${encodeURIComponent(a.unit_code)}`} className="btn btn-outline btn-sm"><RotateCcw className="h-4 w-4" aria-hidden /> Check in</Link>
+                          <Link href={`/scanner?mode=return&code=${encodeURIComponent(a.unit_code)}`} className="btn sm"><RotateCcw className="h-4 w-4" aria-hidden /> Check in</Link>
                         )}
                       </div>
                     </li>
@@ -95,7 +95,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
           <p className="py-4 text-center text-sm text-zinc-500">No past checkouts.</p>
         ) : (
           <div className="-mx-4 overflow-x-auto sm:-mx-5">
-            <table className="table">
+            <table className="t">
               <thead><tr><th scope="col">Tool</th><th scope="col">Unit</th><th scope="col">Project</th><th scope="col">Out</th><th scope="col">Closed</th><th scope="col">How</th></tr></thead>
               <tbody>
                 {history.map((h) => (

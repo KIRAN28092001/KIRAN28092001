@@ -39,17 +39,17 @@ export default async function PickTicketsPage({ searchParams }: { searchParams: 
     <div className="space-y-4">
       <div className="no-print">
         <PageHeader
-          title="Pick Tickets"
+          title="Pick tickets"
           subtitle="Approved requests the warehouse needs to pull, stage and hand over. Requesters are notified the moment a tool is picked."
           actions={tab === "open" && rows.length > 0 ? <PrintButton /> : undefined}
         />
-        <nav className="flex gap-2 overflow-x-auto" aria-label="Pick ticket views">
+        <nav className="tabs" aria-label="Pick ticket views">
           {[
             ["open", `To pick (${nOpen})`],
             ["staged", `Staged, awaiting pickup (${nStaged})`],
             ["done", "Completed / cancelled"],
           ].map(([k, l]) => (
-            <Link key={k} href={`/pick-tickets?tab=${k}`} aria-current={tab === k ? "page" : undefined} className={cn("chip shrink-0", tab === k ? "border-brand-charcoal bg-brand-charcoal text-white dark:border-brand-yellow dark:bg-brand-yellow dark:text-black" : "border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-900")}>
+            <Link key={k} href={`/pick-tickets?tab=${k}`} aria-current={tab === k ? "page" : undefined} className={tab === k ? "on" : ""}>
               {l}
             </Link>
           ))}
@@ -68,7 +68,7 @@ export default async function PickTicketsPage({ searchParams }: { searchParams: 
             <h2 className="text-sm font-extrabold uppercase tracking-wide text-zinc-600 dark:text-zinc-400">{tab === "open" ? `Pick from: ${group}` : group}</h2>
             <ul className="space-y-2">
               {list.map((t) => (
-                <li key={t.id} className="card card-pad flex flex-col gap-3 print:break-inside-avoid print:border print:shadow-none sm:flex-row sm:items-center">
+                <li key={t.id} className="card card-b flex flex-col gap-3 print:break-inside-avoid print:border print:shadow-none sm:flex-row sm:items-center">
                   <ToolImage src={t.parent?.image_url} alt="" className="h-16 w-16 shrink-0 print:hidden" />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">

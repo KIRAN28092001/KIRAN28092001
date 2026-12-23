@@ -61,17 +61,17 @@ export function ScanInput({
             autoCapitalize="characters"
             spellCheck={false}
             inputMode="text"
-            className="input min-h-[60px] pl-12 font-mono text-lg tracking-wide"
+            className="inp min-h-[60px] pl-12 font-mono text-lg tracking-wide"
           />
         </div>
         <div className="flex gap-2">
-          <button type="submit" className="btn btn-primary btn-lg flex-1 sm:flex-none" disabled={busy || !value.trim()}>
+          <button type="submit" className="btn pri lg flex-1 sm:flex-none" disabled={busy || !value.trim()}>
             {busy ? "Checking…" : submitLabel}
           </button>
           <button
             type="button"
             onClick={() => setCamera((c) => !c)}
-            className={`btn btn-lg ${camera ? "btn-dark" : "btn-outline"}`}
+            className={`btn lg ${camera ? "pri" : ""}`}
             aria-pressed={camera}
             aria-label={camera ? "Close camera scanner" : "Open camera scanner"}
           >

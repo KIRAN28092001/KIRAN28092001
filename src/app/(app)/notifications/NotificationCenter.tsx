@@ -61,20 +61,20 @@ export function NotificationCenter({ initial, userId }: { initial: NotificationR
   const unread = items.filter((n) => !n.is_read).length;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="space-y-4 [&>:not(.ph)]:mx-auto [&>:not(.ph)]:max-w-3xl">
       <PageHeader
         title="Notifications"
         subtitle={`${unread} unread · updates arrive live`}
         actions={
           <>
-            <button className="btn btn-outline" onClick={() => markRead(null)} disabled={!unread}><CheckCheck className="h-4 w-4" aria-hidden /> Mark all read</button>
-            <button className="btn btn-ghost" onClick={clearRead}><Trash2 className="h-4 w-4" aria-hidden /> Clear read</button>
+            <button className="btn" onClick={() => markRead(null)} disabled={!unread}><CheckCheck className="h-4 w-4" aria-hidden /> Mark all read</button>
+            <button className="btn ghost" onClick={clearRead}><Trash2 className="h-4 w-4" aria-hidden /> Clear read</button>
           </>
         }
       />
       <div className="flex gap-2" role="group" aria-label="Filter notifications">
         {(["all", "unread"] as const).map((f) => (
-          <button key={f} onClick={() => setFilter(f)} aria-pressed={filter === f} className={cn("chip", filter === f ? "border-brand-charcoal bg-brand-charcoal text-white dark:border-brand-yellow dark:bg-brand-yellow dark:text-black" : "border-zinc-300 dark:border-zinc-700")}>
+          <button key={f} onClick={() => setFilter(f)} aria-pressed={filter === f} className={cn("chip", filter === f && "on")}>
             {f === "all" ? "All" : `Unread (${unread})`}
           </button>
         ))}
@@ -99,7 +99,7 @@ export function NotificationCenter({ initial, userId }: { initial: NotificationR
                 <time className="text-xs text-zinc-500" dateTime={n.created_at} title={fmtDateTime(n.created_at)} suppressHydrationWarning>{timeAgo(n.created_at)}</time>
               </div>
               {!n.is_read && (
-                <button className="btn btn-ghost btn-sm" onClick={() => markRead([n.id])} aria-label={`Mark "${n.title}" as read`}>Mark read</button>
+                <button className="btn ghost sm" onClick={() => markRead([n.id])} aria-label={`Mark "${n.title}" as read`}>Mark read</button>
               )}
             </li>
           ))}

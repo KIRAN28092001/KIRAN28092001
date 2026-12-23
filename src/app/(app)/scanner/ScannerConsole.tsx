@@ -1,4 +1,5 @@
 "use client";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -177,11 +178,8 @@ export function ScannerConsole({
     (mode === "return" && condition !== "good" && notes.trim().length < 3) || (mode === "issue" && (!holder || !project || !due));
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
-      <div>
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Check-Out / Check-In</h1>
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{current.hint}</p>
-      </div>
+    <div className="space-y-4 [&>:not(.ph)]:mx-auto [&>:not(.ph)]:max-w-3xl">
+      <PageHeader title="Check out and check in" subtitle={current.hint} />
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-5" role="tablist" aria-label="Scanner mode">
         {modes.map((m) => {
@@ -208,17 +206,17 @@ export function ScannerConsole({
       </div>
 
       {done ? (
-        <div className="card card-pad flex flex-col items-center gap-3 border-4 border-emerald-600 py-10 text-center" role="status">
+        <div className="card card-b flex flex-col items-center gap-3 border-4 border-emerald-600 py-10 text-center" role="status">
           <CheckCircle2 className="h-16 w-16 text-emerald-600" aria-hidden />
           <div className="text-2xl font-extrabold">{done.title}</div>
           <p className="max-w-md text-zinc-700 dark:text-zinc-300">{done.detail}</p>
           <div className="flex flex-wrap justify-center gap-2">
-            <button className="btn btn-primary btn-lg" onClick={reset} autoFocus>Scan next</button>
-            {done.href && <Link href={done.href} className="btn btn-outline btn-lg">View unit history</Link>}
+            <button className="btn pri lg" onClick={reset} autoFocus>Scan next</button>
+            {done.href && <Link href={done.href} className="btn lg">View unit history</Link>}
           </div>
         </div>
       ) : (
-        <div className="card card-pad">
+        <div className="card card-b">
           <ScanInput onSubmit={lookup} defaultCamera={false} submitLabel={mode === "lookup" ? "Open" : "Find"} />
         </div>
       )}
@@ -230,7 +228,7 @@ export function ScannerConsole({
       )}
 
       {unit && !done && mode !== "lookup" && (
-        <div className="card card-pad space-y-4">
+        <div className="card card-b space-y-4">
           <div className="flex items-center gap-4">
             <ToolImage src={unit.parent?.image_url} alt="" className="h-20 w-20 shrink-0" />
             <div className="min-w-0">
@@ -264,7 +262,7 @@ export function ScannerConsole({
                   </div>
                   <div>
                     <label htmlFor="ret-notes" className="label">Notes {condition !== "good" && <span className="text-red-700">*</span>}</label>
-                    <textarea id="ret-notes" className="input min-h-[80px]" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={condition === "good" ? "Optional" : "Describe the damage / issue"} />
+                    <textarea id="ret-notes" className="inp min-h-[80px]" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={condition === "good" ? "Optional" : "Describe the damage / issue"} />
                     {condition !== "good" && <p className="help">Damaged, maintenance and missing returns block future checkout and alert the Project Lead and Inventory Manager.</p>}
                   </div>
                   <PhotoUpload userId={userId} value={photos} onChange={setPhotos} />
@@ -275,24 +273,24 @@ export function ScannerConsole({
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="sm:col-span-2">
                     <label htmlFor="iss-holder" className="label">Issue to <span className="text-red-700">*</span></label>
-                    <select id="iss-holder" className="input" value={holder} onChange={(e) => setHolder(e.target.value)}>
+                    <select id="iss-holder" className="sel" value={holder} onChange={(e) => setHolder(e.target.value)}>
                       <option value="">Select employee…</option>
                       {people.map((p) => <option key={p.id} value={p.id}>{p.full_name}{p.employee_code ? ` (${p.employee_code})` : ""}</option>)}
                     </select>
                   </div>
                   <div>
                     <label htmlFor="iss-project" className="label">Project <span className="text-red-700">*</span></label>
-                    <select id="iss-project" className="input" value={project} onChange={(e) => setProject(e.target.value)}>
+                    <select id="iss-project" className="sel" value={project} onChange={(e) => setProject(e.target.value)}>
                       {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                     </select>
                   </div>
                   <div>
                     <label htmlFor="iss-due" className="label">Expected return <span className="text-red-700">*</span></label>
-                    <input id="iss-due" type="date" className="input" min={todayPlus(0)} value={due} onChange={(e) => setDue(e.target.value)} />
+                    <input id="iss-due" type="date" className="inp" min={todayPlus(0)} value={due} onChange={(e) => setDue(e.target.value)} />
                   </div>
                   <div className="sm:col-span-2">
                     <label htmlFor="iss-note" className="label">Note</label>
-                    <input id="iss-note" className="input" value={notes} onChange={(e) => setNotes(e.target.value)} />
+                    <input id="iss-note" className="inp" value={notes} onChange={(e) => setNotes(e.target.value)} />
                   </div>
                 </div>
               )}
@@ -303,7 +301,7 @@ export function ScannerConsole({
                 </div>
               )}
 
-              <button className="btn btn-primary btn-lg w-full text-lg" onClick={() => setConfirm(true)} disabled={formInvalid}>
+              <button className="btn pri lg w-full text-lg" onClick={() => setConfirm(true)} disabled={formInvalid}>
                 {mode === "collect" ? "Confirm checkout" : mode === "return" ? "Confirm return" : mode === "issue" ? "Issue tool" : "Confirm receipt"}
               </button>
             </>

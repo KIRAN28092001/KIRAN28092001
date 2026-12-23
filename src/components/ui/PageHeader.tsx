@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 
+/** The header band every screen starts with (`.ph`): title, one line about the screen, actions on the right. */
 export function PageHeader({
   title,
   subtitle,
@@ -13,17 +14,37 @@ export function PageHeader({
   back?: { href: string; label: string };
 }) {
   return (
-    <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div className="min-w-0">
+    <div className="ph">
+      <div>
         {back && (
-          <Link href={back.href} className="mb-1 inline-flex items-center gap-1 text-sm font-semibold text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white">
-            <ChevronLeft className="h-4 w-4" aria-hidden /> {back.label}
-          </Link>
+          <div className="eyebrow">
+            <Link href={back.href} className="inline-flex items-center gap-1">
+              <ChevronLeft className="i" aria-hidden /> {back.label}
+            </Link>
+          </div>
         )}
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{subtitle}</p>}
+        <h1>{title}</h1>
+        {subtitle && <p>{subtitle}</p>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="acts">{actions}</div>}
     </div>
+  );
+}
+
+/** A whole page still loading: keeps the header band in place (with placeholder bars) so the
+ *  page doesn't flash empty and then jump when the data arrives. */
+export function PageLoading() {
+  return (
+    <>
+      <div className="ph ph-wait" aria-hidden="true">
+        <div>
+          <span className="sk sk-h" />
+          <span className="sk sk-p" />
+        </div>
+      </div>
+      <div className="loading" role="status">
+        <span className="spin" aria-label="Loading" />
+      </div>
+    </>
   );
 }

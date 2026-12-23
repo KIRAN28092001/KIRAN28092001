@@ -13,7 +13,7 @@ export function NewToolRequestButton({
   categories,
   initialName = "",
   label = "Request a new tool",
-  className = "btn btn-outline",
+  className = "btn",
 }: {
   projects: { id: string; name: string }[];
   categories: { id: string; name: string }[];
@@ -76,48 +76,48 @@ export function NewToolRequestButton({
             <p className="text-sm text-zinc-600 dark:text-zinc-400 sm:col-span-2">Can&apos;t find what you need in the catalog? Describe it and your Project Lead and the tool crib will review it for purchase.</p>
             <div className="sm:col-span-2">
               <label htmlFor="nt-name" className="label">Tool name <span className="text-red-700">*</span></label>
-              <input id="nt-name" className="input" value={f.tool_name} onChange={set("tool_name")} placeholder="e.g. Core drill rig 10 in." aria-invalid={!!errors.tool_name} />
+              <input id="nt-name" className="inp" value={f.tool_name} onChange={set("tool_name")} placeholder="e.g. Core drill rig 10 in." aria-invalid={!!errors.tool_name} />
               {err("tool_name")}
             </div>
-            <div><label htmlFor="nt-brand" className="label">Brand (if known)</label><input id="nt-brand" className="input" value={f.brand} onChange={set("brand")} placeholder="e.g. Hilti" /></div>
-            <div><label htmlFor="nt-model" className="label">Model (if known)</label><input id="nt-model" className="input" value={f.model} onChange={set("model")} placeholder="e.g. DD 250-CA" /></div>
+            <div><label htmlFor="nt-brand" className="label">Brand (if known)</label><input id="nt-brand" className="inp" value={f.brand} onChange={set("brand")} placeholder="e.g. Hilti" /></div>
+            <div><label htmlFor="nt-model" className="label">Model (if known)</label><input id="nt-model" className="inp" value={f.model} onChange={set("model")} placeholder="e.g. DD 250-CA" /></div>
             <div className="sm:col-span-2">
               <label htmlFor="nt-purpose" className="label">Purpose (what is it for?) <span className="text-red-700">*</span></label>
-              <textarea id="nt-purpose" className="input min-h-[80px]" value={f.purpose} onChange={set("purpose")} placeholder="e.g. Coring 6-inch holes through the level 2 slab for plumbing risers" aria-invalid={!!errors.purpose} />
+              <textarea id="nt-purpose" className="inp min-h-[80px]" value={f.purpose} onChange={set("purpose")} placeholder="e.g. Coring 6-inch holes through the level 2 slab for plumbing risers" aria-invalid={!!errors.purpose} />
               {err("purpose")}
             </div>
             <div>
               <label htmlFor="nt-project" className="label">Project <span className="text-red-700">*</span></label>
-              <select id="nt-project" className="input" value={f.project} onChange={set("project")}>
+              <select id="nt-project" className="sel" value={f.project} onChange={set("project")}>
                 {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
               {err("project")}
             </div>
             <div>
               <label htmlFor="nt-cat" className="label">Category (optional)</label>
-              <select id="nt-cat" className="input" value={f.category} onChange={set("category")}>
+              <select id="nt-cat" className="sel" value={f.category} onChange={set("category")}>
                 <option value="">Not sure</option>
                 {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </div>
             <div>
               <label htmlFor="nt-qty" className="label">Quantity</label>
-              <input id="nt-qty" type="number" min={1} max={100} className="input" value={f.quantity} onChange={set("quantity")} />
+              <input id="nt-qty" type="number" min={1} max={100} className="inp" value={f.quantity} onChange={set("quantity")} />
               {err("quantity")}
             </div>
             <div>
               <label htmlFor="nt-needed" className="label">Needed by</label>
-              <input id="nt-needed" type="date" min={todayPlus(0)} className="input" value={f.needed_by} onChange={set("needed_by")} />
+              <input id="nt-needed" type="date" min={todayPlus(0)} className="inp" value={f.needed_by} onChange={set("needed_by")} />
             </div>
             <div className="sm:col-span-2">
               <label htmlFor="nt-link" className="label">Product link (optional)</label>
-              <input id="nt-link" type="url" className="input" value={f.link} onChange={set("link")} placeholder="https://…" />
+              <input id="nt-link" type="url" className="inp" value={f.link} onChange={set("link")} placeholder="https://…" />
               {err("link")}
             </div>
-            <div className="sm:col-span-2"><label htmlFor="nt-notes" className="label">Notes</label><input id="nt-notes" className="input" value={f.notes} onChange={set("notes")} /></div>
+            <div className="sm:col-span-2"><label htmlFor="nt-notes" className="label">Notes</label><input id="nt-notes" className="inp" value={f.notes} onChange={set("notes")} /></div>
             <div className="flex justify-end gap-2 sm:col-span-2">
-              <button type="button" className="btn btn-outline" onClick={() => setOpen(false)}>Cancel</button>
-              <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Sending…" : "Send request"}</button>
+              <button type="button" className="btn" onClick={() => setOpen(false)}>Cancel</button>
+              <button type="submit" className="btn pri" disabled={busy}>{busy ? "Sending…" : "Send request"}</button>
             </div>
           </form>
         )}

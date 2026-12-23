@@ -26,16 +26,16 @@ export default async function TransfersPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Tool Transfers" subtitle="Hand tools between crew members with a complete chain of custody." actions={<Link href="/transfers/new" className="btn btn-primary"><Plus className="h-5 w-5" aria-hidden /> New transfer</Link>} />
-      <nav className="flex gap-2 overflow-x-auto" aria-label="Transfer views">
+      <PageHeader title="Tool transfers" subtitle="Hand tools between crew members with a complete chain of custody." actions={<Link href="/transfers/new" className="btn pri"><Plus className="h-5 w-5" aria-hidden /> New transfer</Link>} />
+      <nav className="tabs" aria-label="Transfer views">
         {tabs.map(([k, l]) => (
-          <Link key={k} href={`/transfers?tab=${k}`} aria-current={tab === k ? "page" : undefined} className={cn("chip shrink-0", tab === k ? "border-brand-charcoal bg-brand-charcoal text-white dark:border-brand-yellow dark:bg-brand-yellow dark:text-black" : "border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-900")}>{l}</Link>
+          <Link key={k} href={`/transfers?tab=${k}`} aria-current={tab === k ? "page" : undefined} className={tab === k ? "on" : ""}>{l}</Link>
         ))}
       </nav>
       {(data ?? []).length === 0 ? (
         <EmptyState icon={ArrowLeftRight} title="No transfers here">Transfers you send or receive will show up in real time.</EmptyState>
       ) : (
-        <div className="card card-pad"><TransferList rows={(data ?? []) as Row[]} /></div>
+        <div className="card card-b"><TransferList rows={(data ?? []) as Row[]} /></div>
       )}
     </div>
   );

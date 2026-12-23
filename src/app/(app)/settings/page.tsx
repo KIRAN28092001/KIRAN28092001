@@ -17,7 +17,7 @@ export default async function SettingsPage() {
     supabase.from("tool_categories").select("id, name, code, description").order("name"),
   ]);
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
+    <div className="space-y-5 [&>:not(.ph)]:mx-auto [&>:not(.ph)]:max-w-4xl">
       <PageHeader title="Settings" subtitle={`${profile.full_name} · ${ROLE_LABEL[profile.role]}${profile.employee_code ? ` · ${profile.employee_code}` : ""}`} />
       <Section title="My profile"><ProfileSettings profile={profile} /></Section>
       <Section title="Change password"><PasswordSettings /></Section>

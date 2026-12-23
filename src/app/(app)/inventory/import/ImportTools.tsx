@@ -259,16 +259,16 @@ export function ImportTools({ categories, projects, existingSerials }: { categor
 
   return (
     <div className="space-y-4">
-      <section className="card card-pad grid gap-4 md:grid-cols-3">
+      <section className="card card-b grid gap-4 md:grid-cols-3">
         <div className="space-y-2">
           <div className="text-sm font-extrabold">1. Get the template</div>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">One row per tool type. Quantity creates that many units, each with its own barcode. Serial numbers (optional) go in one cell separated by semicolons.</p>
-          <button className="btn btn-outline w-full" onClick={downloadTemplate}><Download className="h-4 w-4" aria-hidden /> Download Excel template</button>
+          <button className="btn w-full" onClick={downloadTemplate}><Download className="h-4 w-4" aria-hidden /> Download Excel template</button>
         </div>
         <div className="space-y-2">
           <div className="text-sm font-extrabold">2. Upload your sheet</div>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">Excel <strong>.xlsx</strong> or <strong>.csv</strong>, up to 500 rows. Categories and project codes must match the lists on the template&apos;s second tab.</p>
-          <label className="btn btn-primary w-full cursor-pointer focus-within:ring-4 focus-within:ring-brand-yellow">
+          <label className="btn pri w-full cursor-pointer focus-within:ring-4 focus-within:ring-brand-yellow">
             <Upload className="h-4 w-4" aria-hidden /> Choose file
             <input ref={fileRef} type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
           </label>
@@ -284,7 +284,7 @@ export function ImportTools({ categories, projects, existingSerials }: { categor
                   <input type="checkbox" className="h-5 w-5 accent-brand-yellow" checked={skipInvalid} onChange={(e) => setSkipInvalid(e.target.checked)} /> Skip the {invalid.length} row(s) with problems
                 </label>
               )}
-              <button className="btn btn-primary btn-lg w-full" disabled={!canImport || busy} onClick={() => setConfirm(true)}>
+              <button className="btn pri lg w-full" disabled={!canImport || busy} onClick={() => setConfirm(true)}>
                 {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <Upload className="h-5 w-5" aria-hidden />} Import {valid.length} tool{valid.length === 1 ? "" : "s"} ({totalUnits} units)
               </button>
             </>
@@ -299,11 +299,11 @@ export function ImportTools({ categories, projects, existingSerials }: { categor
       )}
 
       {result && (
-        <div className="card card-pad space-y-3 border-2 border-emerald-500" role="status">
+        <div className="card card-b space-y-3 border-2 border-emerald-500" role="status">
           <div className="flex items-center gap-2 text-lg font-extrabold"><CheckCircle2 className="h-6 w-6 text-emerald-600" aria-hidden /> Imported {result.tools} tool type{result.tools === 1 ? "" : "s"} · {result.units} barcoded unit{result.units === 1 ? "" : "s"}</div>
           <div className="flex flex-wrap gap-2">
-            <Link className="btn btn-primary" href={`/labels?parents=${result.created.map((c) => c.id).join(",")}`}><Tag className="h-4 w-4" aria-hidden /> Print labels for these tools</Link>
-            <Link className="btn btn-outline" href="/inventory">Go to inventory</Link>
+            <Link className="btn pri" href={`/labels?parents=${result.created.map((c) => c.id).join(",")}`}><Tag className="h-4 w-4" aria-hidden /> Print labels for these tools</Link>
+            <Link className="btn" href="/inventory">Go to inventory</Link>
           </div>
           <ul className="grid gap-1 text-sm sm:grid-cols-2 lg:grid-cols-3">
             {result.created.map((c) => (
@@ -320,7 +320,7 @@ export function ImportTools({ categories, projects, existingSerials }: { categor
             {invalid.length > 0 && <Badge tone="red">{invalid.length} with problems</Badge>}
             <span className="text-zinc-500">{totalUnits} units will be created</span>
           </div>
-          <table className="table">
+          <table className="t">
             <thead><tr><th scope="col">Row</th><th scope="col">Status</th><th scope="col">Tool</th><th scope="col">Category</th><th scope="col">Qty</th><th scope="col">Project</th><th scope="col">Serials</th><th scope="col">Warranty</th></tr></thead>
             <tbody>
               {rows.map((r) => (

@@ -35,25 +35,25 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Audit Log" subtitle={`${count ?? 0} immutable events · every request, approval, custody change and edit is recorded`} />
-      <form action="/audit" className="card card-pad grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <PageHeader title="Audit log" subtitle={`${count ?? 0} immutable events · every request, approval, custody change and edit is recorded`} />
+      <form action="/audit" className="card card-b grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <input type="hidden" name="view" value={view} />
-        <div className="lg:col-span-2"><label htmlFor="a-q" className="label">Search</label><input id="a-q" name="q" defaultValue={sp.q} className="input" placeholder="Unit code, name, request #…" /></div>
+        <div className="lg:col-span-2"><label htmlFor="a-q" className="label">Search</label><input id="a-q" name="q" defaultValue={sp.q} className="inp" placeholder="Unit code, name, request #…" /></div>
         <div><label htmlFor="a-e" className="label">Record type</label>
-          <select id="a-e" name="entity" defaultValue={sp.entity ?? ""} className="input"><option value="">All types</option>{ENTITY_TYPES.map((e) => <option key={e} value={e}>{e.replace(/_/g, " ")}</option>)}</select></div>
-        <div><label htmlFor="a-f" className="label">From</label><input id="a-f" type="date" name="from" defaultValue={sp.from} className="input" /></div>
-        <div><label htmlFor="a-t" className="label">To</label><input id="a-t" type="date" name="to" defaultValue={sp.to} className="input" /></div>
+          <select id="a-e" name="entity" defaultValue={sp.entity ?? ""} className="sel"><option value="">All types</option>{ENTITY_TYPES.map((e) => <option key={e} value={e}>{e.replace(/_/g, " ")}</option>)}</select></div>
+        <div><label htmlFor="a-f" className="label">From</label><input id="a-f" type="date" name="from" defaultValue={sp.from} className="inp" /></div>
+        <div><label htmlFor="a-t" className="label">To</label><input id="a-t" type="date" name="to" defaultValue={sp.to} className="inp" /></div>
         <div className="flex gap-2 sm:col-span-2 lg:col-span-5">
-          <button className="btn btn-primary">Filter</button>
-          <Link href="/audit" className="btn btn-ghost">Reset</Link>
+          <button className="btn pri">Filter</button>
+          <Link href="/audit" className="btn ghost">Reset</Link>
           <span className="flex-1" />
-          <Link href={qs({ view: "timeline", page: 1 })} className={cn("chip", view === "timeline" ? "border-brand-yellow bg-brand-yellow text-black" : "border-zinc-300 dark:border-zinc-700")}>Timeline</Link>
-          <Link href={qs({ view: "table", page: 1 })} className={cn("chip", view === "table" ? "border-brand-yellow bg-brand-yellow text-black" : "border-zinc-300 dark:border-zinc-700")}>Table / export</Link>
+          <Link href={qs({ view: "timeline", page: 1 })} className={cn("chip", view === "timeline" && "on")}>Timeline</Link>
+          <Link href={qs({ view: "table", page: 1 })} className={cn("chip", view === "table" && "on")}>Table / export</Link>
         </div>
       </form>
 
       {view === "timeline" ? (
-        <div className="card card-pad"><ActivityFeed items={rows} absolute empty="No audit events match." /></div>
+        <div className="card card-b"><ActivityFeed items={rows} absolute empty="No audit events match." /></div>
       ) : (
         <ReportTable
           report={{
@@ -66,9 +66,9 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
       )}
 
       <nav className="flex items-center justify-between" aria-label="Pagination">
-        {page > 1 ? <Link className="btn btn-outline" href={qs({ page: page - 1 })}>← Newer</Link> : <span />}
+        {page > 1 ? <Link className="btn" href={qs({ page: page - 1 })}>← Newer</Link> : <span />}
         <span className="text-sm font-semibold">Page {page} of {pages}</span>
-        {page < pages ? <Link className="btn btn-outline" href={qs({ page: page + 1 })}>Older →</Link> : <span />}
+        {page < pages ? <Link className="btn" href={qs({ page: page + 1 })}>Older →</Link> : <span />}
       </nav>
     </div>
   );

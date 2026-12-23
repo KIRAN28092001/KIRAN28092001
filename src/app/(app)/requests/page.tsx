@@ -77,10 +77,10 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Requests & Approvals" subtitle="Track tool requests from submission to collection." actions={<Link href="/catalog" className="btn btn-primary">New request</Link>} />
-      <nav className="flex gap-2 overflow-x-auto" aria-label="Request views">
+      <PageHeader title="Requests and approvals" subtitle="Track tool requests from submission to collection." actions={<Link href="/catalog" className="btn pri">New request</Link>} />
+      <nav className="tabs" aria-label="Request views">
         {tabs.map(([k, l]) => (
-          <Link key={k} href={`/requests?tab=${k}`} aria-current={tab === k ? "page" : undefined} className={cn("chip shrink-0", tab === k ? "border-brand-charcoal bg-brand-charcoal text-white dark:border-brand-yellow dark:bg-brand-yellow dark:text-black" : "border-zinc-300 bg-white dark:border-zinc-700 dark:bg-zinc-900")}>
+          <Link key={k} href={`/requests?tab=${k}`} aria-current={tab === k ? "page" : undefined} className={tab === k ? "on" : ""}>
             {l}
           </Link>
         ))}
@@ -88,7 +88,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
       {tab !== "approvals" && tab !== "new" && (
         <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by status">
           {(["all", ...Object.keys(REQUEST_META)] as (RequestStatus | "all")[]).map((s) => (
-            <Link key={s} href={`/requests?tab=${tab}&status=${s}`} aria-current={status === s ? "true" : undefined} className={cn("chip shrink-0 text-xs", status === s ? "border-brand-yellow bg-brand-yellow text-black" : "border-zinc-300 dark:border-zinc-700")}>
+            <Link key={s} href={`/requests?tab=${tab}&status=${s}`} aria-current={status === s ? "true" : undefined} className={cn("chip shrink-0 text-xs", status === s && "on")}>
               {s === "all" ? "All statuses" : REQUEST_META[s].label}
             </Link>
           ))}
@@ -99,7 +99,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
         <section className="space-y-3" aria-label="New tool requests">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm text-zinc-600 dark:text-zinc-400">Tools the company doesn&apos;t have yet. Project Leads and the tool crib review, order and add them to inventory.</p>
-            <NewToolRequestButton projects={newReqProjects} categories={newReqCategories} className="btn btn-primary" />
+            <NewToolRequestButton projects={newReqProjects} categories={newReqCategories} className="btn pri" />
           </div>
           {newReqs.length === 0 ? (
             <EmptyState icon={ClipboardList} title="No new tool requests">When someone needs a tool that isn&apos;t in the catalog, their request shows up here.</EmptyState>
@@ -109,7 +109,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                 const st = NEW_STATUS[n.status] ?? NEW_STATUS.submitted;
                 const canReview = profile.role === "admin" || profile.role === "inventory_manager" || leadProjects.includes(n.project_id);
                 return (
-                  <li key={n.id} className="card card-pad">
+                  <li key={n.id} className="card card-b">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
@@ -144,7 +144,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
       ) : (
         <ul className="space-y-3">
           {rows.map((r) => (
-            <li key={r.id} className="card card-pad">
+            <li key={r.id} className="card card-b">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <Link href={`/requests/${r.id}`} className="flex min-w-0 flex-1 items-center gap-3">
                   <ToolImage src={r.parent?.image_url} alt="" className="h-16 w-16 shrink-0" />

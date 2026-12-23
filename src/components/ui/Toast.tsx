@@ -7,6 +7,8 @@ interface ToastItem {
   id: number;
   kind: ToastKind;
   message: string;
+  /** Shown inside the app shell, where toasts use the `.toast` look. */
+  inApp: boolean;
 }
 
 const Ctx = createContext<(kind: ToastKind, message: string) => void>(() => {});
@@ -15,14 +17,23 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const push = useCallback((kind: ToastKind, message: string) => {
     const id = Date.now() + Math.random();
-    setItems((s) => [...s, { id, kind, message }]);
+    setItems((s) => [...s, { id, kind, message, inApp: !!document.querySelector(".app") }]);
     setTimeout(() => setItems((s) => s.filter((t) => t.id !== id)), kind === "error" ? 8000 : 4500);
   }, []);
   return (
     <Ctx.Provider value={push}>
       {children}
+      {(() => {
+        // Inside the app: one toast at a time, the latest, bottom center.
+        const t = items[items.length - 1];
+        return t?.inApp ? (
+          <div key={t.id} className={`toast${t.kind === "error" ? " bad" : ""}`} role={t.kind === "error" ? "alert" : "status"}>
+            {t.message}
+          </div>
+        ) : null;
+      })()}
       <div className="pointer-events-none fixed inset-x-0 top-3 z-[100] flex flex-col items-center gap-2 px-3 sm:items-end sm:pr-6" aria-live="polite" role="status">
-        {items.map((t) => {
+        {items.filter((t) => !t.inApp).map((t) => {
           const Icon = t.kind === "success" ? CheckCircle2 : t.kind === "error" ? AlertTriangle : Info;
           const color =
             t.kind === "success"

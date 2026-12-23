@@ -39,11 +39,11 @@ export default async function ToolDetailPage({ params }: { params: Promise<{ id:
         back={{ href: "/catalog", label: "Tool catalog" }}
         title={t.name}
         subtitle={<>{t.brand} · {t.category_name} · <span className="font-mono">{t.parent_code}</span>{t.model_number ? ` · Model ${t.model_number}` : ""}</>}
-        actions={canManageTools(profile.role) ? <Link href={`/inventory/${t.id}`} className="btn btn-outline"><Pencil className="h-4 w-4" aria-hidden /> Manage</Link> : undefined}
+        actions={canManageTools(profile.role) ? <Link href={`/inventory/${t.id}`} className="btn"><Pencil className="h-4 w-4" aria-hidden /> Manage</Link> : undefined}
       />
 
       <div className="grid gap-5 lg:grid-cols-3">
-        <div className="card card-pad space-y-4 lg:col-span-1">
+        <div className="card card-b space-y-4 lg:col-span-1">
           <ToolImage src={t.image_url ?? t.category_image_url} alt={`${t.brand} ${t.name}`} className="aspect-square w-full" />
           <div className="flex flex-wrap gap-2">
             {available ? <Badge tone="green">{t.available_units} of {t.total_units} available</Badge> : <Badge tone="red">Unavailable</Badge>}
@@ -52,7 +52,7 @@ export default async function ToolDetailPage({ params }: { params: Promise<{ id:
             {t.attention_units > 0 && <Badge tone="orange">{t.attention_units} in maintenance/damaged</Badge>}
           </div>
           {myOpen ? (
-            <Link href={`/requests/${myOpen.id}`} className="btn btn-outline btn-lg w-full">
+            <Link href={`/requests/${myOpen.id}`} className="btn lg w-full">
               You requested this ({myOpen.request_number}) <RequestStatusBadge status={myOpen.status} />
             </Link>
           ) : (
@@ -61,7 +61,7 @@ export default async function ToolDetailPage({ params }: { params: Promise<{ id:
               projects={requestProjects}
               loanDays={Number(loan?.value ?? 7)}
               label={available ? "Request this tool" : "Unavailable, join queue"}
-              className={`btn btn-lg w-full ${available ? "btn-primary" : "btn-outline"}`}
+              className={`btn lg w-full ${available ? "pri" : ""}`}
             />
           )}
           <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
@@ -74,10 +74,10 @@ export default async function ToolDetailPage({ params }: { params: Promise<{ id:
         </div>
 
         <div className="space-y-5 lg:col-span-2">
-          <Section title={`Units & custody (${custody.units.length})`}>
+          <Section title={`Units and custody (${custody.units.length})`}>
             {!custody.full_access && <p className="mb-2 text-xs text-zinc-500">Names are shown for crew on your projects.</p>}
             <div className="-mx-4 overflow-x-auto sm:-mx-5">
-              <table className="table">
+              <table className="t">
                 <thead>
                   <tr><th scope="col">Unit</th><th scope="col">Status</th><th scope="col">Held by / project</th><th scope="col">Out since</th><th scope="col">Due back</th></tr>
                 </thead>

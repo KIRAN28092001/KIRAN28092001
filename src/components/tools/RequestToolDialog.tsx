@@ -100,7 +100,7 @@ export function RequestToolDialog({
             {projects.length === 0 ? (
               <p className="field-error">You are not assigned to any project. Ask your Project Lead to add you.</p>
             ) : (
-              <select id="rq-project" className="input" value={projectId} onChange={(e) => setProjectId(e.target.value)} aria-invalid={!!errors.project}>
+              <select id="rq-project" className="sel" value={projectId} onChange={(e) => setProjectId(e.target.value)} aria-invalid={!!errors.project}>
                 {projects.map((p) => (
                   <option key={p.id} value={p.id}>{p.name}</option>
                 ))}
@@ -113,26 +113,26 @@ export function RequestToolDialog({
             <label htmlFor="rq-reason" className="label">Reason / purpose <span className="text-red-700" aria-hidden>*</span></label>
             <div className="mb-2 flex flex-wrap gap-2" aria-label="Quick reasons">
               {QUICK_REASONS.map((r) => (
-                <button key={r} type="button" onClick={() => setReason(r)} className={`chip text-xs ${reason === r ? "border-brand-yellow bg-brand-yellow text-brand-charcoal" : "border-zinc-300 dark:border-zinc-700"}`} aria-pressed={reason === r}>
+                <button key={r} type="button" onClick={() => setReason(r)} className={`chip text-xs ${reason === r ? "on" : ""}`} aria-pressed={reason === r}>
                   {r}
                 </button>
               ))}
             </div>
-            <input id="rq-reason" className="input" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Drilling anchors at grid B-4" aria-invalid={!!errors.reason} aria-describedby={errors.reason ? "rq-reason-err" : undefined} />
+            <input id="rq-reason" className="inp" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Drilling anchors at grid B-4" aria-invalid={!!errors.reason} aria-describedby={errors.reason ? "rq-reason-err" : undefined} />
             {errors.reason && <p id="rq-reason-err" className="field-error">{errors.reason}</p>}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="rq-date" className="label">Expected return <span className="text-red-700" aria-hidden>*</span></label>
-              <input id="rq-date" type="date" className="input" min={todayPlus(0)} max={todayPlus(180)} value={returnDate} onChange={(e) => setReturnDate(e.target.value)} aria-invalid={!!errors.date} />
+              <input id="rq-date" type="date" className="inp" min={todayPlus(0)} max={todayPlus(180)} value={returnDate} onChange={(e) => setReturnDate(e.target.value)} aria-invalid={!!errors.date} />
               {errors.date && <p className="field-error">{errors.date}</p>}
             </div>
             <div>
               <span className="label" id="rq-quick-label">Quick pick</span>
               <div className="flex gap-2" role="group" aria-labelledby="rq-quick-label">
                 {[1, 3, 7, 14].map((d) => (
-                  <button key={d} type="button" className={`chip flex-1 justify-center ${returnDate === todayPlus(d) ? "border-brand-yellow bg-brand-yellow/30" : "border-zinc-300 dark:border-zinc-700"}`} onClick={() => setReturnDate(todayPlus(d))}>
+                  <button key={d} type="button" className={`chip flex-1 justify-center ${returnDate === todayPlus(d) ? "on" : ""}`} onClick={() => setReturnDate(todayPlus(d))}>
                     {d}d
                   </button>
                 ))}
@@ -142,12 +142,12 @@ export function RequestToolDialog({
 
           <div>
             <label htmlFor="rq-note" className="label">Note (optional)</label>
-            <textarea id="rq-note" className="input min-h-[72px]" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Anything your lead should know" />
+            <textarea id="rq-note" className="inp min-h-[72px]" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Anything your lead should know" />
           </div>
 
           <div className="flex gap-2 pt-1">
-            <button type="button" className="btn btn-outline flex-1" onClick={onClose}>Cancel</button>
-            <button type="submit" className="btn btn-primary btn-lg flex-[2]" disabled={busy || projects.length === 0}>
+            <button type="button" className="btn flex-1" onClick={onClose}>Cancel</button>
+            <button type="submit" className="btn pri lg flex-[2]" disabled={busy || projects.length === 0}>
               {busy ? "Submitting…" : target.available_units > 0 ? "Submit request" : "Join queue"}
             </button>
           </div>

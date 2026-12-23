@@ -17,7 +17,7 @@ export function AssignToolButton({
   unit,
   person,
   label = "Assign to person",
-  className = "btn btn-outline btn-sm",
+  className = "btn sm",
 }: {
   unit?: { code: string; name: string; projectId?: string | null };
   person?: { id: string; name: string };
@@ -100,7 +100,7 @@ export function AssignToolButton({
         open={open}
         onClose={() => setOpen(false)}
         title={unit ? `Assign ${unit.code}` : `Assign a tool to ${person?.name}`}
-        footer={<><button className="btn btn-outline" onClick={() => setOpen(false)}>Cancel</button><button className="btn btn-primary" onClick={submit} disabled={busy}>{busy ? "Assigning…" : "Assign tool"}</button></>}
+        footer={<><button className="btn" onClick={() => setOpen(false)}>Cancel</button><button className="btn pri" onClick={submit} disabled={busy}>{busy ? "Assigning…" : "Assign tool"}</button></>}
       >
         <div className="space-y-3">
           {unit ? (
@@ -108,8 +108,8 @@ export function AssignToolButton({
           ) : (
             <div>
               <label htmlFor="as-unit-q" className="label">Tool unit</label>
-              <input id="as-unit-q" className="input" placeholder="Search available tools, or type/scan a barcode" value={unitQuery} onChange={(e) => { setUnitQuery(e.target.value); setCode(e.target.value.toUpperCase()); }} />
-              <select aria-label="Available tool units" className="input mt-2" size={6} value={code} onChange={(e) => setCode(e.target.value)}>
+              <input id="as-unit-q" className="inp" placeholder="Search available tools, or type/scan a barcode" value={unitQuery} onChange={(e) => { setUnitQuery(e.target.value); setCode(e.target.value.toUpperCase()); }} />
+              <select aria-label="Available tool units" className="sel mt-2" size={6} value={code} onChange={(e) => setCode(e.target.value)}>
                 {unitMatches.map((u) => <option key={u.id} value={u.unit_code}>{u.unit_code} · {u.parent?.name}{u.location ? ` · ${u.location}` : ""}</option>)}
               </select>
               <p className="help">{units.length} available unit(s). Only available tools can be assigned.</p>
@@ -120,7 +120,7 @@ export function AssignToolButton({
           ) : (
             <div>
               <label htmlFor="as-person" className="label">Person</label>
-              <select id="as-person" className="input" value={holder} onChange={(e) => setHolder(e.target.value)}>
+              <select id="as-person" className="sel" value={holder} onChange={(e) => setHolder(e.target.value)}>
                 <option value="">Select person…</option>
                 {people.map((p) => <option key={p.id} value={p.id}>{p.full_name}{p.employee_code ? ` (${p.employee_code})` : ""}{p.job_title ? ` · ${p.job_title}` : ""}</option>)}
               </select>
@@ -129,7 +129,7 @@ export function AssignToolButton({
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label htmlFor="as-project" className="label">Project</label>
-              <select id="as-project" className="input" value={project} onChange={(e) => setProject(e.target.value)}>
+              <select id="as-project" className="sel" value={project} onChange={(e) => setProject(e.target.value)}>
                 <option value="">Select project…</option>
                 {projectOptions.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
@@ -137,12 +137,12 @@ export function AssignToolButton({
             </div>
             <div>
               <label htmlFor="as-due" className="label">Return by</label>
-              <input id="as-due" type="date" className="input" min={todayPlus(0)} value={due} onChange={(e) => setDue(e.target.value)} />
+              <input id="as-due" type="date" className="inp" min={todayPlus(0)} value={due} onChange={(e) => setDue(e.target.value)} />
             </div>
           </div>
           <div>
             <label htmlFor="as-note" className="label">Note (optional)</label>
-            <input id="as-note" className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Long-term assignment for the framing crew" />
+            <input id="as-note" className="inp" value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Long-term assignment for the framing crew" />
           </div>
           <p className="help">The person is notified and becomes responsible for the tool. Project Leads can assign on their own projects.</p>
         </div>

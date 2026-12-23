@@ -17,7 +17,7 @@ export default async function NewTransferPage({ searchParams }: { searchParams: 
   // transfer_targets() lists every active project and its crew, so a tool can move to another project
   const [{ data: units }, { data: targets }] = await Promise.all([unitsQ, supabase.rpc("transfer_targets")]);
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="[&>:not(.ph)]:mx-auto [&>:not(.ph)]:max-w-2xl">
       <PageHeader back={{ href: "/transfers", label: "Transfers" }} title="Transfer a tool" subtitle="Send a tool to someone on the same project or on another project. The receiver must scan or confirm before custody moves, and the Project Leads and Inventory are notified." />
       <TransferForm
         me={{ id: profile.id, name: profile.full_name }}
