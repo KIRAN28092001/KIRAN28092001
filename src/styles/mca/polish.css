@@ -85,3 +85,12 @@
   .page .t th{font-size:12px}
   .ph h1{font-size:36px}
 }
+
+/* Netlify's free-plan badge sits in the bottom right corner, over the phone bar's More button.
+   While it is on the page the bar moves up to clear it; without it the bar returns to the edge. */
+@media (max-width:760px){
+  body:has(#nl-badge-frame) .mbar{padding-bottom:max(62px,env(safe-area-inset-bottom))}
+  body:has(#nl-badge-frame) .page{padding-bottom:154px}
+  body:has(#nl-badge-frame) .toast{bottom:146px}
+  body:has(#nl-badge-frame) .drawer.dark .df{padding-bottom:70px}
+}
