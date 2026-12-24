@@ -5,6 +5,7 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "@fontsource/ibm-plex-mono/600.css";
 import "@/styles/mca/login.css";
+import { LogoMark } from "@/components/shell/Logo";
 import { LoginFilm } from "@/app/login/LoginFilm";
 
 /** Shared frame for the account pages (register, forgot and reset password, accept invite):
@@ -14,7 +15,7 @@ export function AuthFrame({ title, subtitle, children }: { title: string; subtit
     <main className="signin">
       <section className="si-panel" aria-labelledby="si-title">
         <Link href="/login" className="si-brand si-in" aria-label="Tool Connected, back to sign in">
-          <div className="si-logo" aria-hidden="true">TC</div>
+          <LogoMark className="si-mark" />
           <div>
             <b>Tool Connected</b>
             <span>Inventory and tracking</span>

@@ -80,7 +80,7 @@ export function LabelCenter({ parents, units, labels, org, defaultSize, initialP
   const previewKey = labelData.slice(0, PREVIEW_MAX).map((l) => l.code).join("|") + size;
   useEffect(() => {
     const t = setTimeout(() => {
-      setPreviews(labelData.slice(0, PREVIEW_MAX).map((l) => ({ code: l.code, src: renderLabelCanvas(l, size, 150).toDataURL("image/png") })));
+      setPreviews(labelData.slice(0, PREVIEW_MAX).map((l) => ({ code: l.code, src: renderLabelCanvas(l, size, labelData.length > 12 ? 200 : 300).toDataURL("image/png") })));
     }, 150);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -119,7 +119,7 @@ export function LabelCenter({ parents, units, labels, org, defaultSize, initialP
                         <td><input type="checkbox" className="h-5 w-5 accent-brand-yellow" checked={selected.has(u.id)} onChange={() => toggle(u.id)} onClick={(e) => e.stopPropagation()} aria-label={`Select ${u.unit_code}`} /></td>
                         <td className="font-mono font-bold">{u.unit_code}</td>
                         <td className="text-sm">{p?.name}</td>
-                        <td className="text-xs">{info?.print_count ? <Badge tone="green" dot={false}>{info.print_count}× · {fmtDate(info.last_printed_at)}</Badge> : <Badge tone="yellow" dot={false}>Never</Badge>}</td>
+                        <td className="text-xs">{info?.print_count ? <Badge tone="green" dot={false}>{info.print_count}×<span className="hidden sm:inline"> · {fmtDate(info.last_printed_at)}</span></Badge> : <Badge tone="yellow" dot={false}>Never</Badge>}</td>
                       </tr>
                     );
                   })}

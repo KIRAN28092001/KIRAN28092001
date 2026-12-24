@@ -8,6 +8,7 @@ import "@/styles/mca/styles.css";
 import "@/styles/mca/theme.css";
 import "@/styles/mca/adapt.css";
 import "@/styles/mca/palette.css";
+import "@/styles/mca/polish.css";
 import { getProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { AppShell } from "@/components/shell/AppShell";

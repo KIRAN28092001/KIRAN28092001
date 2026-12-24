@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   // Pin the project root so a stray lockfile in a parent folder is never picked up
   outputFileTracingRoot: path.join(__dirname),
   poweredByHeader: false,
+  // How long a screen loaded ahead of a click may be used (lib/motion.ts keeps the same number)
+  experimental: { staleTimes: { static: 30 } },
   images: {
     remotePatterns: supabaseHost ? [{ protocol: "https", hostname: supabaseHost }] : [],
   },

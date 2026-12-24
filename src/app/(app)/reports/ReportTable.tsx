@@ -68,11 +68,11 @@ export function ReportTable({ report }: { report: Report }) {
         </dl>
       )}
       <div className="overflow-x-auto">
-        <table className="t">
+        <table className="t cards">
           <thead><tr>{report.columns.map((c, j) => <th key={c} scope="col" className={numCol[j] ? "r" : undefined}>{c}</th>)}</tr></thead>
           <tbody>
             {report.rows.map((r, i) => (
-              <tr key={i}>{r.map((c, j) => <td key={j} className={numCol[j] ? "r tabular-nums" : undefined}>{c ?? "-"}</td>)}</tr>
+              <tr key={i}>{r.map((c, j) => <td key={j} data-l={j ? report.columns[j] : undefined} className={numCol[j] ? "r tabular-nums" : undefined}>{c ?? "-"}</td>)}</tr>
             ))}
           </tbody>
         </table>

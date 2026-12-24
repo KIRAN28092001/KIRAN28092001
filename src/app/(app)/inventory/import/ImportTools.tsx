@@ -320,19 +320,19 @@ export function ImportTools({ categories, projects, existingSerials }: { categor
             {invalid.length > 0 && <Badge tone="red">{invalid.length} with problems</Badge>}
             <span className="text-zinc-500">{totalUnits} units will be created</span>
           </div>
-          <table className="t">
+          <table className="t cards">
             <thead><tr><th scope="col">Row</th><th scope="col">Status</th><th scope="col">Tool</th><th scope="col">Category</th><th scope="col">Qty</th><th scope="col">Project</th><th scope="col">Serials</th><th scope="col">Warranty</th></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.row} className={r.payload ? "" : "bg-red-50 dark:bg-red-950/30"}>
                   <td className="tabular-nums">{r.row}</td>
-                  <td className="min-w-[180px]">{r.payload ? <Badge tone="green">Ready</Badge> : <ul className="space-y-0.5 text-xs font-semibold text-red-700 dark:text-red-300">{r.errors.map((e) => <li key={e}>• {e}</li>)}</ul>}</td>
-                  <td><div className="font-semibold">{r.raw.name || "-"}</div><div className="text-xs text-zinc-500">{r.raw.brand} {r.raw.model_number}</div></td>
-                  <td>{r.raw.category}</td>
-                  <td className="tabular-nums">{r.raw.quantity}</td>
-                  <td>{r.raw.project || <span className="text-zinc-500">Company</span>}</td>
-                  <td className="max-w-[200px] truncate font-mono text-xs">{r.raw.serials || "-"}</td>
-                  <td className="whitespace-nowrap text-xs">{r.raw.warranty || "-"}</td>
+                  <td data-l="Status" className="min-w-[180px]">{r.payload ? <Badge tone="green">Ready</Badge> : <ul className="space-y-0.5 text-xs font-semibold text-red-700 dark:text-red-300">{r.errors.map((e) => <li key={e}>• {e}</li>)}</ul>}</td>
+                  <td data-l="Tool"><div className="font-semibold">{r.raw.name || "-"}</div><div className="text-xs text-zinc-500">{r.raw.brand} {r.raw.model_number}</div></td>
+                  <td data-l="Category">{r.raw.category}</td>
+                  <td data-l="Qty" className="tabular-nums">{r.raw.quantity}</td>
+                  <td data-l="Project">{r.raw.project || <span className="text-zinc-500">Company</span>}</td>
+                  <td data-l="Serials" className="max-w-[200px] truncate font-mono text-xs">{r.raw.serials || "-"}</td>
+                  <td data-l="Warranty" className="whitespace-nowrap text-xs">{r.raw.warranty || "-"}</td>
                 </tr>
               ))}
             </tbody>

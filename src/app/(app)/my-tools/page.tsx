@@ -104,17 +104,17 @@ export default async function MyToolsPage() {
           <p className="py-4 text-center text-sm text-zinc-500">No past checkouts yet.</p>
         ) : (
           <div className="-mx-4 overflow-x-auto sm:-mx-5">
-            <table className="t">
+            <table className="t cards">
               <thead><tr><th scope="col">Tool</th><th scope="col">Unit</th><th scope="col">Project</th><th scope="col">Out</th><th scope="col">Closed</th><th scope="col">How</th></tr></thead>
               <tbody>
                 {((history ?? []) as Row[]).map((c) => (
                   <tr key={c.id}>
                     <td className="font-semibold">{c.unit?.parent?.name}</td>
-                    <td><Link className="font-mono hover:underline" href={`/units/${c.unit?.id}`}>{c.unit?.unit_code}</Link></td>
-                    <td>{c.project?.name}</td>
-                    <td className="whitespace-nowrap">{fmtDate(c.checked_out_at)}</td>
-                    <td className="whitespace-nowrap">{fmtDate(c.returned_at)}</td>
-                    <td><Badge tone={c.status === "returned" ? "green" : "orange"} dot={false}>{c.status === "returned" ? "Returned" : "Transferred"}</Badge></td>
+                    <td data-l="Unit"><Link className="font-mono hover:underline" href={`/units/${c.unit?.id}`}>{c.unit?.unit_code}</Link></td>
+                    <td data-l="Project">{c.project?.name}</td>
+                    <td data-l="Out" className="whitespace-nowrap">{fmtDate(c.checked_out_at)}</td>
+                    <td data-l="Closed" className="whitespace-nowrap">{fmtDate(c.returned_at)}</td>
+                    <td data-l="How"><Badge tone={c.status === "returned" ? "green" : "orange"} dot={false}>{c.status === "returned" ? "Returned" : "Transferred"}</Badge></td>
                   </tr>
                 ))}
               </tbody>

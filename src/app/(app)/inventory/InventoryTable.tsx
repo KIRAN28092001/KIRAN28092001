@@ -38,8 +38,8 @@ export function InventoryTable({ items, categories }: { items: CatalogItem[]; ca
 
   return (
     <div className="space-y-3">
-      <div className="card card-b grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_auto_auto_auto_auto]">
-        <div className="relative">
+      <div className="card card-b grid grid-cols-2 gap-3 lg:grid-cols-[1fr_auto_auto_auto_auto]">
+        <div className="relative col-span-2 lg:col-span-1">
           <label htmlFor="inv-q" className="sr-only">Search inventory</label>
           <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-zinc-500" aria-hidden />
           <input id="inv-q" className="inp pl-10" placeholder="Search name, code, serial, supplier…" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -51,7 +51,7 @@ export function InventoryTable({ items, categories }: { items: CatalogItem[]; ca
         </select>
         <label className="sr-only" htmlFor="inv-stock">Stock filter</label>
         <select id="inv-stock" className="sel" value={stock} onChange={(e) => setStock(e.target.value)}>
-          <option value="all">All stock &amp; warranty</option>
+          <option value="all">All stock</option>
           <option value="low">Below minimum stock</option>
           <option value="attention">Has damaged / maintenance / missing</option>
           <option value="warranty_expired">Has expired warranties</option>
@@ -61,7 +61,7 @@ export function InventoryTable({ items, categories }: { items: CatalogItem[]; ca
         <button className="btn" onClick={exportCSV}><Download className="h-4 w-4" aria-hidden /> CSV</button>
       </div>
       <div className="card overflow-x-auto">
-        <table className="t">
+        <table className="t cards">
           <caption className="sr-only">Inventory list</caption>
           <thead>
             <tr><th scope="col">Tool</th><th scope="col">Parent code</th><th scope="col">Category</th><th scope="col" className="text-right">Avail / Total</th><th scope="col" className="hide-md">Out</th><th scope="col" className="hide-md">Attention</th><th scope="col">Warranty</th><th scope="col">Home</th><th scope="col" className="text-right">Value</th></tr>
@@ -77,14 +77,14 @@ export function InventoryTable({ items, categories }: { items: CatalogItem[]; ca
                       <span><span className="block">{i.name}</span><span className="text-xs font-normal text-zinc-500">{i.brand}{i.is_archived ? " · archived" : ""}</span></span>
                     </Link>
                   </td>
-                  <td className="font-mono text-xs">{i.parent_code}</td>
-                  <td>{i.category_name}</td>
-                  <td className="text-right"><Badge tone={i.available_units === 0 ? "red" : low ? "yellow" : "green"}>{i.available_units}/{i.total_units}</Badge></td>
-                  <td className="hide-md tabular-nums">{i.checked_out_units}</td>
-                  <td className="hide-md">{i.attention_units > 0 ? <Badge tone="orange">{i.attention_units}</Badge> : "-"}</td>
-                  <td><WarrantySummary active={i.warranty_active_units} expired={i.warranty_expired_units} unknown={i.warranty_unknown_units} /></td>
-                  <td className="text-xs">{i.home_project_name ?? "Crib"}</td>
-                  <td className="text-right tabular-nums">{money((Number(i.purchase_value) || 0) * i.total_units)}</td>
+                  <td data-l="Parent code" className="font-mono text-xs">{i.parent_code}</td>
+                  <td data-l="Category">{i.category_name}</td>
+                  <td data-l="Avail / Total" className="text-right"><Badge tone={i.available_units === 0 ? "red" : low ? "yellow" : "green"}>{i.available_units}/{i.total_units}</Badge></td>
+                  <td data-l="Out" className="hide-md tabular-nums">{i.checked_out_units}</td>
+                  <td data-l="Attention" className="hide-md">{i.attention_units > 0 ? <Badge tone="orange">{i.attention_units}</Badge> : "-"}</td>
+                  <td data-l="Warranty"><WarrantySummary active={i.warranty_active_units} expired={i.warranty_expired_units} unknown={i.warranty_unknown_units} /></td>
+                  <td data-l="Home" className="text-xs">{i.home_project_name ?? "Crib"}</td>
+                  <td data-l="Value" className="text-right tabular-nums">{money((Number(i.purchase_value) || 0) * i.total_units)}</td>
                 </tr>
               );
             })}

@@ -106,7 +106,7 @@ export function CatalogBrowser({
         <div className="flex gap-2">
           <div className="relative flex-1">
             <label htmlFor="catalog-search" className="sr-only">Search tools</label>
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-6 w-6 -translate-y-1/2 text-zinc-500" aria-hidden />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 sm:left-4 sm:h-6 sm:w-6 -translate-y-1/2 text-zinc-500" aria-hidden />
             <input
               id="catalog-search"
               type="search"
@@ -116,7 +116,7 @@ export function CatalogBrowser({
                 if (e.key === "Enter") handleScan(q.trim());
               }}
               placeholder="Drill, Milwaukee, MIL-DRL-101-02…"
-              className="inp min-h-[60px] pl-12 pr-10 text-lg"
+              className="inp min-h-[48px] pl-10 pr-3 text-base sm:min-h-[60px] sm:pl-12 sm:pr-10 sm:text-lg"
               autoComplete="off"
             />
             {q && (

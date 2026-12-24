@@ -122,16 +122,16 @@ export function UserManager({ meId, users, members, projects, holding, invitatio
             <UserCheck className="h-5 w-5" aria-hidden /> Registrations awaiting approval ({approvals.filter((u) => u.approval_status === "pending_approval").length})
           </h2>
           <div className="overflow-x-auto">
-            <table className="t">
+            <table className="t cards">
               <thead><tr><th scope="col">Person</th><th scope="col">Source</th><th scope="col">E-mail verified</th><th scope="col">Status</th><th scope="col">Note</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
               <tbody>
                 {approvals.map((u) => (
                   <tr key={u.id}>
                     <td><div className="font-semibold">{u.full_name}</div><div className="text-xs text-zinc-500">{u.email}{u.phone ? ` · ${u.phone}` : ""}{u.job_title ? ` · ${u.job_title}` : ""}</div></td>
-                    <td className="text-xs">{u.registration_source === "invite" ? `Invited as ${ROLE_LABEL[u.role as Role]}` : "Self-registered"}</td>
-                    <td className="text-xs">{u.email_verified_at ? <Badge tone="green">Verified {timeAgo(u.email_verified_at)}</Badge> : <Badge tone="yellow">Code not entered</Badge>}</td>
-                    <td>{u.approval_status === "pending_approval" ? <Badge tone="yellow">Awaiting approval</Badge> : u.approval_status === "rejected" ? <Badge tone="red">Rejected</Badge> : <Badge tone="gray">Awaiting e-mail code</Badge>}</td>
-                    <td className="max-w-[220px] text-xs">{u.requested_note ?? u.rejection_reason ?? "-"}</td>
+                    <td data-l="Source" className="text-xs">{u.registration_source === "invite" ? `Invited as ${ROLE_LABEL[u.role as Role]}` : "Self-registered"}</td>
+                    <td data-l="E-mail verified" className="text-xs">{u.email_verified_at ? <Badge tone="green">Verified {timeAgo(u.email_verified_at)}</Badge> : <Badge tone="yellow">Code not entered</Badge>}</td>
+                    <td data-l="Status">{u.approval_status === "pending_approval" ? <Badge tone="yellow">Awaiting approval</Badge> : u.approval_status === "rejected" ? <Badge tone="red">Rejected</Badge> : <Badge tone="gray">Awaiting e-mail code</Badge>}</td>
+                    <td data-l="Note" className="max-w-[220px] text-xs">{u.requested_note ?? u.rejection_reason ?? "-"}</td>
                     <td className="whitespace-nowrap">
                       <button className="btn pri sm" disabled={busy || !u.email_verified_at} onClick={() => openDecision(u, true)} title={u.email_verified_at ? "Approve" : "They must verify their e-mail first"}><Check className="h-4 w-4" aria-hidden /> Approve</button>{" "}
                       {u.approval_status !== "rejected" && <button className="btn sm" disabled={busy} onClick={() => openDecision(u, false)}><X className="h-4 w-4" aria-hidden /> Reject</button>}
@@ -148,16 +148,16 @@ export function UserManager({ meId, users, members, projects, holding, invitatio
         <section className="card" aria-labelledby="inv-h">
           <h2 id="inv-h" className="flex items-center gap-2 border-b border-zinc-200 px-4 py-3 text-base font-extrabold dark:border-zinc-800"><Mail className="h-5 w-5" aria-hidden /> Invitations</h2>
           <div className="overflow-x-auto">
-            <table className="t">
+            <table className="t cards">
               <thead><tr><th scope="col">Invitee</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Sent</th><th scope="col">Invited by</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
               <tbody>
                 {invitations.slice(0, 25).map((i) => (
                   <tr key={i.id}>
                     <td><div className="font-semibold">{i.full_name}</div><div className="text-xs text-zinc-500">{i.email}</div></td>
-                    <td><Badge tone={ROLE_TONE[i.role as Role]} dot={false}>{ROLE_LABEL[i.role as Role]}</Badge></td>
-                    <td>{i.status === "pending" ? <Badge tone="yellow">Pending</Badge> : i.status === "accepted" ? <Badge tone="green">Accepted {timeAgo(i.accepted_at)}</Badge> : <Badge tone="gray">Revoked</Badge>}</td>
-                    <td className="whitespace-nowrap text-xs" title={fmtDateTime(i.last_sent_at)}>{timeAgo(i.last_sent_at)}{i.send_count > 1 ? ` · sent ${i.send_count}×` : ""}</td>
-                    <td className="text-xs">{i.inviter?.full_name ?? "-"}</td>
+                    <td data-l="Role"><Badge tone={ROLE_TONE[i.role as Role]} dot={false}>{ROLE_LABEL[i.role as Role]}</Badge></td>
+                    <td data-l="Status">{i.status === "pending" ? <Badge tone="yellow">Pending</Badge> : i.status === "accepted" ? <Badge tone="green">Accepted {timeAgo(i.accepted_at)}</Badge> : <Badge tone="gray">Revoked</Badge>}</td>
+                    <td data-l="Sent" className="whitespace-nowrap text-xs" title={fmtDateTime(i.last_sent_at)}>{timeAgo(i.last_sent_at)}{i.send_count > 1 ? ` · sent ${i.send_count}×` : ""}</td>
+                    <td data-l="Invited by" className="text-xs">{i.inviter?.full_name ?? "-"}</td>
                     <td className="whitespace-nowrap">
                       {i.status === "pending" && (
                         <>
@@ -186,17 +186,17 @@ export function UserManager({ meId, users, members, projects, holding, invitatio
         </select>
       </div>
       <div className="card overflow-x-auto">
-        <table className="t">
+        <table className="t cards">
           <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Employee ID</th><th scope="col">Projects</th><th scope="col">Holding</th><th scope="col">Status</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
           <tbody>
             {shown.map((u) => (
               <tr key={u.id}>
                 <td><a href={`/people/${u.id}`} className="font-semibold hover:underline">{u.full_name}{u.id === meId && " (you)"}</a><div className="text-xs text-zinc-500">{u.email}{u.job_title ? ` · ${u.job_title}` : ""}</div></td>
-                <td><Badge tone={ROLE_TONE[u.role as Role]} dot={false}>{ROLE_LABEL[u.role as Role]}</Badge></td>
-                <td className="font-mono text-xs">{u.employee_code ?? "-"}</td>
-                <td className="text-xs">{projectsOf(u.id).map((m) => `${m.project?.name}${m.member_role === "lead" ? " (lead)" : ""}`).join(", ") || "-"}</td>
-                <td className="tabular-nums">{holding[u.id] ?? 0}</td>
-                <td>{u.is_active ? <Badge tone="green">Active</Badge> : <Badge tone="gray">Inactive</Badge>}</td>
+                <td data-l="Role"><Badge tone={ROLE_TONE[u.role as Role]} dot={false}>{ROLE_LABEL[u.role as Role]}</Badge></td>
+                <td data-l="Employee ID" className="font-mono text-xs">{u.employee_code ?? "-"}</td>
+                <td data-l="Projects" className="text-xs">{projectsOf(u.id).map((m) => `${m.project?.name}${m.member_role === "lead" ? " (lead)" : ""}`).join(", ") || "-"}</td>
+                <td data-l="Holding" className="tabular-nums">{holding[u.id] ?? 0}</td>
+                <td data-l="Status">{u.is_active ? <Badge tone="green">Active</Badge> : <Badge tone="gray">Inactive</Badge>}</td>
                 <td className="whitespace-nowrap">
                   <button className="btn ghost sm" onClick={() => openEdit(u)} aria-label={`Edit ${u.full_name}`}><Pencil className="h-4 w-4" /></button>
                   <button className="btn ghost sm" onClick={() => sendReset(u)} aria-label={`Send password reset to ${u.full_name}`} title="Send password reset"><KeyRound className="h-4 w-4" /></button>

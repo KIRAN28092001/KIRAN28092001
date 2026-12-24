@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Badge } from "@/components/ui/Badge";
-import { ROLE_LABEL, cn } from "@/lib/utils";
+import { ROLE_LABEL, cn, initialsOf } from "@/lib/utils";
 import type { Role } from "@/lib/types";
 import type { Row } from "@/lib/queries";
 
@@ -62,7 +62,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {list.map((p) => {
             const c = countBy.get(p.id);
-            const initials = p.full_name.split(" ").map((s: string) => s[0]).join("").slice(0, 2).toUpperCase();
+            const initials = initialsOf(p.full_name);
             return (
               <li key={p.id}>
                 <Link href={`/people/${p.id}`} className="card card-b flex h-full items-start gap-3 transition hover:border-brand-yellow">

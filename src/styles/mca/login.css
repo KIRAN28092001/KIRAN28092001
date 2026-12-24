@@ -29,10 +29,7 @@
 /* ---------- left: the sign-in panel ---------- */
 .si-panel{position:relative;display:flex;flex-direction:column;padding:28px 44px 28px;z-index:1}
 .si-brand{display:flex;align-items:center;gap:12px;height:40px}
-.si-logo{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;position:relative;flex:none;
-  background:linear-gradient(145deg,#34363b,#141518);color:#f2f2f0;box-shadow:0 6px 18px -8px rgba(40,28,10,.6);
-  font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.04em}
-.si-logo::after{content:"";position:absolute;left:8px;right:8px;bottom:6px;height:1.5px;border-radius:1px;background:var(--hivis)}
+.si-mark{width:36px;height:36px;flex:none;border-radius:9px;box-shadow:0 6px 18px -8px rgba(40,28,10,.6)}
 .si-brand b{display:block;font-weight:680;font-size:14px;letter-spacing:-.012em;color:var(--ink)}
 .si-brand span{display:block;font-size:11.5px;color:var(--ink-3)}
 
@@ -123,8 +120,8 @@
 /* ---------- smaller screens: the film becomes a band above the form ---------- */
 @media (max-width:900px){
   .signin{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
-  .si-film{order:-1;position:relative;height:auto;aspect-ratio:16/11}
-  .si-film video{top:44%}
+  .si-film{order:-1;position:relative;height:auto;aspect-ratio:16/13}
+  .si-film video{top:35%} /* the caption sits below the footage, not on it */
   .si-cap{left:20px;right:72px;bottom:16px}
   .si-cap p{font-size:19px}
   .si-play{right:16px;bottom:16px;width:36px;height:36px}

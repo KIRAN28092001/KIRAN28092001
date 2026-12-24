@@ -12,6 +12,9 @@
 //  - the shared element: the row the user clicked grows into the new page header;
 //  - when to reveal: it waits briefly for the new screen's data so the header lands with
 //    its real title instead of placeholder bars.
+//  - what to wait for: the next screen is loaded in the background from the moment a link is
+//    hovered or pressed. The current screen stays live until that data is in, and only then
+//    does the transition start, so nothing freezes while the server answers.
 // Nothing here changes where a navigation goes. With reduced motion, or in a browser without
 // view transitions, navigation happens exactly as before with no animation.
 
@@ -72,15 +75,57 @@ export function locationRendered(loc: Loc) {
   current = loc;
   const done = arrived;
   arrived = null;
+  if (!done) seq++; // back, forward or a redirect: drop any navigation still waiting for its data
   done?.();
+}
+
+// ---- loading ahead ----
+// Next.js keeps a full prefetch for `staleTimes.static` seconds (next.config.ts). Same number here.
+const KEEP_MS = 30_000;
+// Data older than this is shown at once, then refreshed in place after the transition.
+const RECHECK_MS = 5_000;
+type Load = { at: number; ready: Promise<void>; finish: () => void; done: boolean };
+const loads = new Map<string, Load>();
+let prefetchFull: ((href: string) => void) | null = null;
+let refreshNow: (() => void) | null = null;
+let seq = 0;
+
+/** Load a screen in the background. Returns the load in progress, or the one already done. */
+function preload(key: string): Load | null {
+  if (!prefetchFull || typeof PerformanceObserver === "undefined") return null;
+  const have = loads.get(key);
+  if (have && performance.now() - have.at < KEEP_MS) return have;
+  let resolve = () => {};
+  const load: Load = { at: performance.now(), ready: new Promise<void>((r) => { resolve = r; }), finish: () => { load.done = true; resolve(); }, done: false };
+  loads.set(key, load);
+  prefetchFull(key);
+  return load;
+}
+
+// The router doesn't say when a prefetch has arrived; the browser's resource timing does.
+// Requests that started before ours are ignored: those are the router's own loading-shell prefetches.
+function watchLoads() {
+  if (typeof PerformanceObserver === "undefined") return () => {};
+  const observer = new PerformanceObserver((list) => {
+    for (const e of list.getEntries()) {
+      if (!e.name.includes("_rsc=")) continue;
+      const url = new URL(e.name);
+      url.searchParams.delete("_rsc");
+      const load = loads.get(url.pathname + url.search);
+      if (load && !load.done && e.startTime >= load.at) load.finish();
+    }
+  });
+  observer.observe({ type: "resource" });
+  return () => observer.disconnect();
 }
 
 let running: ViewTransition | null = null;
 
-function run(kind: Exclude<Kind, null>, apply: () => void, hero: HTMLElement | null) {
+function run(kind: Exclude<Kind, null>, apply: () => void, hero: HTMLElement | null, after: () => void) {
   const root = document.documentElement;
   running?.skipTransition();
   root.dataset.vt = kind;
+  root.dataset.moved = "1"; // from now on the transition does the reveal, not the first-load stagger
   if (hero) hero.style.viewTransitionName = "hero";
   const vt = document.startViewTransition(async () => {
     if (hero) { hero.style.viewTransitionName = ""; root.dataset.hero = "1"; }
@@ -89,10 +134,10 @@ function run(kind: Exclude<Kind, null>, apply: () => void, hero: HTMLElement | n
     await new Promise<void>((resolve) => {
       arrived = resolve;
       apply();
-      window.setTimeout(resolve, 1800);
+      window.setTimeout(resolve, 900);
     });
     window.scrollTo(0, 0);
-    await settled(kind === "tab" ? 160 : 420);
+    await settled(kind === "tab" ? 120 : 240);
   });
   running = vt;
   // A transition the browser cuts short (a resize, a newer navigation) rejects these
@@ -103,6 +148,7 @@ function run(kind: Exclude<Kind, null>, apply: () => void, hero: HTMLElement | n
     running = null;
     delete root.dataset.vt;
     delete root.dataset.hero;
+    after();
   });
 }
 
@@ -115,17 +161,34 @@ export function navigate(href: string, go: () => void) {
   const target = { pathname: to.pathname, search: to.search };
   const kind = kindOf(current, target);
   if (!kind) { go(); return; }
-  run(kind, go, kind === "deeper" ? heroSource(target) : null);
+  const hero = kind === "deeper" ? heroSource(target) : null;
+  const load = preload(target.pathname + target.search);
+  const mine = ++seq;
+  const start = () => {
+    delete document.documentElement.dataset.busy;
+    run(kind, go, hero?.isConnected ? hero : null, () => {
+      if (mine === seq && load && performance.now() - load.at > RECHECK_MS) refreshNow?.();
+    });
+  };
+  if (!load || load.done) { start(); return; }
+  document.documentElement.dataset.busy = "1"; // the thin bar under the top bar
+  Promise.race([load.ready, new Promise<void>((r) => window.setTimeout(r, 2500))]).then(() => {
+    if (mine === seq) start();
+    else if (current?.pathname === target.pathname) delete document.documentElement.dataset.busy;
+  });
 }
 
 type Push = (href: string, options?: unknown) => void;
-type RouterLike = { push: Push; replace: Push; __vt?: boolean };
+type RouterLike = { push: Push; replace: Push; refresh: () => void; prefetch: (href: string, options?: { kind: string }) => void; __vt?: boolean };
 
 /** Wrap the app router once so programmatic navigations animate too. */
 export function wrapRouter(router: RouterLike) {
   if (router.__vt) return;
   router.__vt = true;
-  const push = router.push.bind(router), replace = router.replace.bind(router);
+  const push = router.push.bind(router), replace = router.replace.bind(router), refresh = router.refresh.bind(router);
+  prefetchFull = (href) => router.prefetch(href, { kind: "full" });
+  // A refresh means the data changed: the router forgets what it loaded ahead, and so do we.
+  router.refresh = refreshNow = () => { loads.clear(); refresh(); };
   router.push = (href, options) => navigate(href, () => push(href, options));
   router.replace = (href, options) => {
     // A replace that only rewrites the query while someone types into a filter stays instant.
@@ -135,27 +198,48 @@ export function wrapRouter(router: RouterLike) {
 
 /** Pick up link clicks before Next.js does and route them through the transition. */
 export function installLinkHandler(push: (href: string) => void) {
-  const onPress = (e: Event) => { if (e.target instanceof Element) lastPress = { el: e.target, at: Date.now() }; };
+  const target = (el: EventTarget | null): URL | null => {
+    const a = el instanceof Element ? el.closest("a[href]") : null;
+    if (!(a instanceof HTMLAnchorElement) || !a.closest(".app")) return null;
+    if ((a.target && a.target !== "_self") || a.hasAttribute("download") || a.dataset.noTransition !== undefined) return null;
+    const url = new URL(a.href, window.location.href);
+    if (url.origin !== window.location.origin || url.pathname.startsWith("/api/") || url.pathname.startsWith("/auth/")) return null;
+    if (url.pathname === window.location.pathname && url.search === window.location.search) return null; // same screen or a #hash
+    return url;
+  };
+  const ahead = (el: EventTarget | null) => { const url = target(el); if (url) preload(url.pathname + url.search); };
+  const onPress = (e: PointerEvent) => {
+    if (!(e.target instanceof Element)) return;
+    lastPress = { el: e.target, at: Date.now() };
+    if (e.button === 0) ahead(e.target);
+  };
+  // Resting the pointer on a link loads it; sweeping across a menu doesn't.
+  let rest = 0;
+  const onOver = (e: PointerEvent) => {
+    window.clearTimeout(rest);
+    if (e.pointerType !== "mouse" || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    rest = window.setTimeout(() => ahead(e.target), 80);
+  };
   const onKey = (e: KeyboardEvent) => {
     if ((e.key === "Enter" || e.key === " ") && document.activeElement) lastPress = { el: document.activeElement, at: Date.now() };
   };
   const onClick = (e: MouseEvent) => {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const a = e.target instanceof Element ? e.target.closest("a[href]") : null;
-    if (!(a instanceof HTMLAnchorElement) || !a.closest(".app")) return;
-    if ((a.target && a.target !== "_self") || a.hasAttribute("download") || a.dataset.noTransition !== undefined) return;
-    const url = new URL(a.href, window.location.href);
-    if (url.origin !== window.location.origin || url.pathname.startsWith("/api/") || url.pathname.startsWith("/auth/")) return;
-    if (url.pathname === window.location.pathname && url.search === window.location.search) return; // same screen or a #hash
-    if (!supported()) return; // Next.js handles it as before
+    const url = target(e.target);
+    if (!url || !supported()) return; // Next.js handles it as before
     e.preventDefault();
     push(url.pathname + url.search + url.hash);
   };
+  const unwatch = watchLoads();
   window.addEventListener("pointerdown", onPress, true);
+  window.addEventListener("pointerover", onOver, true);
   window.addEventListener("keydown", onKey, true);
   window.addEventListener("click", onClick, true);
   return () => {
+    unwatch();
+    window.clearTimeout(rest);
     window.removeEventListener("pointerdown", onPress, true);
+    window.removeEventListener("pointerover", onOver, true);
     window.removeEventListener("keydown", onKey, true);
     window.removeEventListener("click", onClick, true);
   };

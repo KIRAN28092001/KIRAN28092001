@@ -77,7 +77,7 @@ export default async function ToolDetailPage({ params }: { params: Promise<{ id:
           <Section title={`Units and custody (${custody.units.length})`}>
             {!custody.full_access && <p className="mb-2 text-xs text-zinc-500">Names are shown for crew on your projects.</p>}
             <div className="-mx-4 overflow-x-auto sm:-mx-5">
-              <table className="t">
+              <table className="t cards">
                 <thead>
                   <tr><th scope="col">Unit</th><th scope="col">Status</th><th scope="col">Held by / project</th><th scope="col">Out since</th><th scope="col">Due back</th></tr>
                 </thead>
@@ -88,14 +88,14 @@ export default async function ToolDetailPage({ params }: { params: Promise<{ id:
                         <Link href={`/units/${u.id}`} className="font-mono font-bold hover:underline">{u.unit_code}</Link>
                         <div className="mt-1"><ConditionBadge condition={u.condition} /></div>
                       </td>
-                      <td><ToolStatusBadge status={u.status} />{u.reserved_until && <div className="mt-1 text-xs text-zinc-500">until {fmtDate(u.reserved_until, { hour: "numeric", minute: "2-digit" })}</div>}</td>
-                      <td>
+                      <td data-l="Status"><ToolStatusBadge status={u.status} />{u.reserved_until && <div className="mt-1 text-xs text-zinc-500">until {fmtDate(u.reserved_until, { hour: "numeric", minute: "2-digit" })}</div>}</td>
+                      <td data-l="Held by / project">
                         {u.holder_name ? <div className="font-semibold">{u.is_mine ? "You" : u.holder_name}</div> : <div className="text-zinc-500">{u.location ?? "In stock"}</div>}
                         {u.project_name && u.holder_name && <div className="text-xs text-zinc-500">{u.project_name}</div>}
                         {u.approved_by && <div className="text-xs text-zinc-500">Approved by {u.approved_by}</div>}
                       </td>
-                      <td className="whitespace-nowrap">{u.checked_out_at ? fmtDate(u.checked_out_at) : "-"}</td>
-                      <td className={`whitespace-nowrap ${isOverdue(u.expected_return_date) ? "font-bold text-red-700 dark:text-red-400" : ""}`}>
+                      <td data-l="Out since" className="whitespace-nowrap">{u.checked_out_at ? fmtDate(u.checked_out_at) : "-"}</td>
+                      <td data-l="Due back" className={`whitespace-nowrap ${isOverdue(u.expected_return_date) ? "font-bold text-red-700 dark:text-red-400" : ""}`}>
                         {u.expected_return_date ? fmtDate(u.expected_return_date) : "-"}
                         {isOverdue(u.expected_return_date) && <div className="text-xs">Overdue</div>}
                       </td>

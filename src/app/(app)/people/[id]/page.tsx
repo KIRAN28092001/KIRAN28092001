@@ -10,7 +10,7 @@ import { ToolImage } from "@/components/ToolImage";
 import { ConditionBadge } from "@/components/ui/StatusBadge";
 import { Section } from "@/components/lists";
 import { AssignToolButton } from "@/components/tools/AssignToolDialog";
-import { ROLE_LABEL, fmtDate } from "@/lib/utils";
+import { ROLE_LABEL, fmtDate, firstName } from "@/lib/utils";
 import type { Role } from "@/lib/types";
 import type { Row } from "@/lib/queries";
 import { AlertTriangle, Building2, PackageCheck } from "lucide-react";
@@ -53,7 +53,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
         <StatCard label="Projects" value={projects.filter((x) => x.status !== "completed").length} icon={Building2} hint={projects.filter((x) => x.status !== "completed").map((x) => x.name).join(", ") || "None"} />
       </div>
 
-      <Section title={`Tools ${p.full_name.split(" ")[0]} has right now (${active.length})`}>
+      <Section title={`Tools ${firstName(p.full_name)} has right now (${active.length})`}>
         {active.length === 0 ? (
           <p className="py-6 text-center text-sm text-zinc-500">Not holding any tools.</p>
         ) : (
@@ -95,17 +95,17 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
           <p className="py-4 text-center text-sm text-zinc-500">No past checkouts.</p>
         ) : (
           <div className="-mx-4 overflow-x-auto sm:-mx-5">
-            <table className="t">
+            <table className="t cards">
               <thead><tr><th scope="col">Tool</th><th scope="col">Unit</th><th scope="col">Project</th><th scope="col">Out</th><th scope="col">Closed</th><th scope="col">How</th></tr></thead>
               <tbody>
                 {history.map((h) => (
                   <tr key={h.checkout_id}>
                     <td className="font-semibold">{h.tool}</td>
-                    <td><Link className="font-mono hover:underline" href={`/units/${h.unit_id}`}>{h.unit_code}</Link></td>
-                    <td>{h.project_name}</td>
-                    <td className="whitespace-nowrap">{fmtDate(h.checked_out_at)}</td>
-                    <td className="whitespace-nowrap">{fmtDate(h.returned_at)}</td>
-                    <td><Badge tone={h.how === "returned" ? "green" : "orange"} dot={false}>{h.how === "returned" ? "Returned" : "Transferred"}</Badge></td>
+                    <td data-l="Unit"><Link className="font-mono hover:underline" href={`/units/${h.unit_id}`}>{h.unit_code}</Link></td>
+                    <td data-l="Project">{h.project_name}</td>
+                    <td data-l="Out" className="whitespace-nowrap">{fmtDate(h.checked_out_at)}</td>
+                    <td data-l="Closed" className="whitespace-nowrap">{fmtDate(h.returned_at)}</td>
+                    <td data-l="How"><Badge tone={h.how === "returned" ? "green" : "orange"} dot={false}>{h.how === "returned" ? "Returned" : "Transferred"}</Badge></td>
                   </tr>
                 ))}
               </tbody>

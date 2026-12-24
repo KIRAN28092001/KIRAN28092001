@@ -40,19 +40,19 @@ export default async function InventoryDetailPage({ params, searchParams }: { pa
 
       <Section title={`Individual units (${(units ?? []).length})`} action={<InventoryAdmin toolId={t.id} archived={t.is_archived} isAdmin={profile.role === "admin"} parentCode={t.parent_code} purchaseDate={t.purchase_date} nextUnit={Math.max(0, ...((units ?? []) as Row[]).map((u) => u.unit_number)) + 1} />}>
         <div className="-mx-4 overflow-x-auto sm:-mx-5">
-          <table className="t">
+          <table className="t cards">
             <thead><tr><th scope="col">Barcode</th><th scope="col">Unit</th><th scope="col">Serial no.</th><th scope="col">Warranty</th><th scope="col">Status</th><th scope="col">Condition</th><th scope="col">Holder / location</th><th scope="col">Next service</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
             <tbody>
               {((units ?? []) as Row[]).map((u) => (
                 <tr key={u.id}>
                   <td className="w-44"><Link href={`/units/${u.id}`} aria-label={`Open unit ${u.unit_code}`}><Barcode value={u.unit_code} height={36} width={1.2} fontSize={11} className="h-auto w-40 rounded bg-white" /></Link></td>
-                  <td className="whitespace-nowrap"><Link href={`/units/${u.id}`} className="font-mono font-bold hover:underline">{u.unit_code}</Link></td>
-                  <td className="font-mono text-xs">{u.serial_number ?? "-"}{u.purchase_date && <div className="font-sans text-[11px] text-zinc-500">Bought {fmtDate(u.purchase_date)}</div>}</td>
-                  <td><WarrantyBadge expires={u.warranty_expires_on} /></td>
-                  <td><ToolStatusBadge status={u.status} /></td>
-                  <td><ConditionBadge condition={u.condition} /></td>
-                  <td className="text-sm">{u.holder?.full_name ? <>{u.holder.full_name}<div className="text-xs text-zinc-500">{u.project?.name}</div></> : u.location ?? "-"}</td>
-                  <td className="whitespace-nowrap text-sm">{fmtDate(u.next_maintenance_due)}</td>
+                  <td data-l="Unit" className="whitespace-nowrap"><Link href={`/units/${u.id}`} className="font-mono font-bold hover:underline">{u.unit_code}</Link></td>
+                  <td data-l="Serial no." className="font-mono text-xs">{u.serial_number ?? "-"}{u.purchase_date && <div className="font-sans text-[11px] text-zinc-500">Bought {fmtDate(u.purchase_date)}</div>}</td>
+                  <td data-l="Warranty"><WarrantyBadge expires={u.warranty_expires_on} /></td>
+                  <td data-l="Status"><ToolStatusBadge status={u.status} /></td>
+                  <td data-l="Condition"><ConditionBadge condition={u.condition} /></td>
+                  <td data-l="Holder / location" className="text-sm">{u.holder?.full_name ? <>{u.holder.full_name}<div className="text-xs text-zinc-500">{u.project?.name}</div></> : u.location ?? "-"}</td>
+                  <td data-l="Next service" className="whitespace-nowrap text-sm">{fmtDate(u.next_maintenance_due)}</td>
                   <td>{u.status === "available" && <AssignToolButton unit={{ code: u.unit_code, name: t.name, projectId: t.home_project_id }} label="Assign" />}</td>
                 </tr>
               ))}

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Eye, EyeOff, IdCard, Loader2, LogIn, Mail, LifeBuoy, AlertTriangle, Info } from "lucide-react";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/client";
+import { LogoMark } from "@/components/shell/Logo";
 import { CameraScanner } from "@/components/scanner/CameraScanner";
 
 const Schema = z.object({
@@ -82,7 +83,7 @@ export function LoginForm({ next, notice, supportEmail }: { next?: string; notic
   return (
     <section className="si-panel" aria-labelledby="si-title">
       <div className="si-brand si-in">
-        <div className="si-logo" aria-hidden="true">TC</div>
+        <LogoMark className="si-mark" />
         <div>
           <b>Tool Connected</b>
           <span>Inventory and tracking</span>

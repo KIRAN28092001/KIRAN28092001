@@ -12,7 +12,7 @@ import { RequestList, CheckoutList, TransferList, Section } from "@/components/l
 import { ToolStatusBadge, requestStage } from "@/components/ui/StatusBadge";
 import { Badge } from "@/components/ui/Badge";
 import { AUDIT_SELECT, CHECKOUT_SELECT, PICK_SELECT, REQUEST_SELECT, TRANSFER_SELECT, type Row } from "@/lib/queries";
-import { fmtDate, ROLE_LABEL } from "@/lib/utils";
+import { fmtDate, ROLE_LABEL, firstName as firstNameOf } from "@/lib/utils";
 import type { DashboardStats } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -25,7 +25,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   await supabase.rpc("run_housekeeping");
   const { data: statsData } = await supabase.rpc("dashboard_stats");
   const stats = statsData as DashboardStats;
-  const firstName = profile.full_name.split(" ")[0];
+  const firstName = firstNameOf(profile.full_name);
   const deniedBanner = denied && (
     <div className="mb-4 rounded-xl border-2 border-red-300 bg-red-50 p-3 text-sm font-semibold text-red-900 dark:bg-red-950/40 dark:text-red-100" role="alert">
       You don&apos;t have access to that page.

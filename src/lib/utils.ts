@@ -150,3 +150,8 @@ export function addMonths(date: string, months: number) {
   d.setMonth(d.getMonth() + months);
   return d.toISOString().slice(0, 10);
 }
+
+/** Words of a name that start with a letter, so "1. Krishna Dubbudu" reads as Krishna Dubbudu. */
+const nameWords = (name: string) => name.split(/\s+/).filter((w) => /^\p{L}/u.test(w));
+export const firstName = (name: string) => nameWords(name)[0] ?? name;
+export const initialsOf = (name: string) => nameWords(name).map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "?";

@@ -4,12 +4,13 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Bell, ChevronRight, Menu, Search, X } from "lucide-react";
 import { navFor } from "@/lib/nav";
-import { ROLE_LABEL, timeAgo } from "@/lib/utils";
+import { ROLE_LABEL, timeAgo, initialsOf } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import { installLinkHandler, locationRendered, wrapRouter } from "@/lib/motion";
 import { useToast } from "@/components/ui/Toast";
 import type { NotificationRow, Profile } from "@/lib/types";
 import { ICONS } from "./icons";
+import { LogoMark } from "./Logo";
 
 // Words used in the breadcrumb for the second part of a path.
 const SUB: Record<string, string> = { new: "New", import: "Import", print: "Print" };
@@ -20,15 +21,15 @@ export function AppShell({ profile, unread: initialUnread, children }: { profile
   const router = useRouter();
   const toast = useToast();
   const items = navFor(profile.role);
-  const mobileItems = items.filter((i) => i.mobile).slice(0, 4);
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
-  const initials = profile.full_name.split(/\s+/).filter((w) => /[A-Za-z]/.test(w[0] ?? "")).map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "?";
+  const initials = initialsOf(profile.full_name);
 
   const [open, setOpen] = useState<"n" | "u" | "more" | null>(null);
   const [search, setSearch] = useState("");
   const [unread, setUnread] = useState(initialUnread);
   const [notes, setNotes] = useState<NotificationRow[] | null>(null);
   const bar = useRef<HTMLElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
 
   // The app always uses the warm workshop theme; dark mode is for the sign-in pages only.
   useEffect(() => { document.documentElement.classList.remove("dark"); }, []);
@@ -43,6 +44,12 @@ export function AppShell({ profile, unread: initialUnread, children }: { profile
     locationRendered({ pathname, search: search_ ? `?${search_}` : "" });
     setOpen(null);
   }, [pathname, search_]);
+
+  // Phones: slide the bottom bar so the current section is in view.
+  useEffect(() => {
+    const el = strip.current, on = el?.querySelector<HTMLElement>("a.on");
+    if (el && on) el.scrollTo({ left: on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2, behavior: "smooth" });
+  }, [pathname]);
 
   // Notifications: live unread count, and the latest few for the bell.
   useEffect(() => setUnread(initialUnread), [initialUnread]);
@@ -132,7 +139,7 @@ export function AppShell({ profile, unread: initialUnread, children }: { profile
       </a>
       <aside className="side no-print">
         <div className="brand">
-          <div className="logo" aria-hidden="true">TC</div>
+          <LogoMark className="mark" />
           <div><b>Tool Connected</b><span>Inventory and tracking</span></div>
         </div>
         <NavList indicator />
@@ -223,26 +230,28 @@ export function AppShell({ profile, unread: initialUnread, children }: { profile
       </div>
 
       <nav className="mbar no-print" aria-label="Quick navigation">
-        {mobileItems.map((item) => {
+        <div className="mbar-strip" ref={strip}>
+        {items.map((item) => {
           const Icon = ICONS[item.icon];
           const on = isActive(item.href);
           return (
             <Link key={item.href} href={item.href} className={on ? "on" : ""} aria-current={on ? "page" : undefined}>
               <Icon className="i" aria-hidden />
-              {item.label.length <= 9 ? item.label : item.label.split(" ")[0]}
+              <span>{item.short ?? item.label}</span>
+              {item.href === "/notifications" && unread > 0 && <i className="dot" aria-hidden="true" />}
             </Link>
           );
         })}
-        <a href="#more" role="button" className={open === "more" ? "on" : ""} aria-expanded={open === "more"} onClick={(e) => { e.preventDefault(); setOpen(open === "more" ? null : "more"); }}>
+        </div>
+        <a href="#more" role="button" className={open === "more" ? "more on" : "more"} aria-expanded={open === "more"} onClick={(e) => { e.preventDefault(); setOpen(open === "more" ? null : "more"); }}>
           <Menu className="i" aria-hidden />
-          More
+          <span>More</span>
         </a>
       </nav>
 
-      {open === "more" && (
-        <>
-          <div className="scrim" style={{ display: "block" }} onClick={() => setOpen(null)} />
-          <div className="drawer dark open" role="dialog" aria-modal="true" aria-label="Menu">
+      {/* Stays mounted so it slides both in and out; inert keeps it out of reach while closed. */}
+          <div className={open === "more" ? "scrim menu-scrim open" : "scrim menu-scrim"} onClick={() => setOpen(null)} />
+          <div className={open === "more" ? "drawer dark open" : "drawer dark"} inert={open !== "more"} role="dialog" aria-modal="true" aria-label="Menu">
             <div className="dh">
               <div style={{ flex: 1 }}>
                 <b style={{ display: "block" }}>{profile.full_name}</b>
@@ -259,8 +268,6 @@ export function AppShell({ profile, unread: initialUnread, children }: { profile
               </form>
             </div>
           </div>
-        </>
-      )}
     </div>
   );
 }
